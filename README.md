@@ -1,8 +1,8 @@
 # LayerRecast
 
-**Napravi plakat koji možeš uređivati i nakon preuzimanja.** Promijeni datum, pomakni logo ili iz istog dizajna napravi verzije za tisak, Instagram i Story.
+**Dobiješ uređivu Photoshop datoteku (.psd) koju možeš sam prilagoditi.** Otvori je u Photoshopu, promijeni naslov ili datum, pomakni ilustraciju i dotjeraj raspored. Tekst ostaje uređiv, a ilustracije, logo i pozadina mogu imati zasebne slojeve.
 
-**Make a poster you can edit after downloading.** Change the date, move a logo, or adapt one design for print and social media.
+**Get an editable Photoshop file (.psd) and make the final adjustments yourself.** Change the headline or date as text, move artwork on its own layer, and fine-tune the layout in Photoshop.
 
 [**Preuzmi ZIP / Download ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [Kreni u ChatGPT-u](#upute-na-hrvatskom) · [Start in English](#quick-start-in-english) · [Primjeri / Examples](#primjeri) · [Svi upiti / All prompts](#chatgpt-prompts--upiti-za-chatgpt)
 
@@ -12,11 +12,11 @@ Sedam uređivih tekstnih slojeva i dvije samostalne ilustracije. / Seven editabl
 
 ## Primjeri
 
-### Jedan plakat, četiri formata / One poster, four formats
+### Promijeni samo vrijeme / Change just the time
 
-![Četiri izvoza istog župnog plakata — A3, A4, Instagram 4:5 i Story 9:16](docs/images/format-pack.png)
+![Izvorno i izmijenjeno vrijeme na župnom plakatu](docs/images/editable-type-before-after.png)
 
-Isti sadržaj, raspored prilagođen svakom formatu i jedan ZIP za preuzimanje. / Same event details, a layout for each format, and one ZIP to download.
+Na istom plakatu **17:00** postaje **18:30** uređivanjem jednog sloja. / Change **17:00** to **18:30** by editing one layer.
 
 ### Obnovi plakat sa slike / Rebuild a flat design
 
@@ -24,17 +24,17 @@ Isti sadržaj, raspored prilagođen svakom formatu i jedan ZIP za preuzimanje. /
 
 > Pretvori ovaj plakat u uređivi PSD. Zadrži naslov kao tekst, a znak stavi na zaseban sloj. / Rebuild this poster as an editable PSD. Keep the headline as text and put the mark on its own layer.
 
+### Jedan plakat, četiri formata / One poster, four formats
+
+![Četiri izvoza istog župnog plakata — A3, A4, Instagram 4:5 i Story 9:16](docs/images/format-pack.png)
+
+Isti sadržaj, raspored prilagođen svakom formatu i jedan ZIP za preuzimanje. / Same event details, a layout for each format, and one ZIP to download.
+
 ### Ponovi dizajn za idući događaj / Reuse the layout for the next event
 
 ![Dva župna plakata iz istog predloška s različitim naslovima, datumima i lokacijama](docs/images/recurring-events.png)
 
 > Izradi po jedan plakat iz svakog retka tablice. Zadrži isti predložak i promijeni naziv, datum, vrijeme i mjesto. / Make one poster per spreadsheet row. Keep the same template and update the title, date, time, and venue.
-
-### Promijeni samo vrijeme / Change just the time
-
-![Izvorno i izmijenjeno vrijeme na župnom plakatu](docs/images/editable-type-before-after.png)
-
-Na istom plakatu **17:00** postaje **18:30** uređivanjem jednog sloja. / Change **17:00** to **18:30** by editing one layer.
 
 ## Upute na hrvatskom
 
@@ -42,9 +42,9 @@ Na istom plakatu **17:00** postaje **18:30** uređivanjem jednog sloja. / Change
 2. Priloži ZIP u novi ChatGPT razgovor s analizom podataka. Dodaj sliku ili opiši plakat koji želiš.
 3. Kopiraj upit ispod. Za prvu probu dovoljno je priložiti ZIP i zatražiti ugrađeni demo.
 
-> Otvori priloženi ZIP u analizi podataka i pokreni alat iz njega. Izradi plakat u A3, A4, formatu za Instagram objavu i formatu za Story. Tekst i ilustracije stavi na zasebne slojeve i daj mi sve u jednom ZIP-u.
+> Otvori priloženi ZIP u analizi podataka i izradi mi plakat kao uređivu Photoshop datoteku (.psd). Zadrži naslov, datum i mjesto kao uređivi tekst. Ilustraciju, logo i pozadinu stavi na zasebne slojeve da ih poslije mogu sam pomicati. Priloži i PNG pregled.
 
-Otvori PSD u **Photoshopu, PhotoCraftu, Affinityju ili Canvi**. PNG služi za pregled. Sačuvaj `-source.zip` ako želiš izraditi novu verziju u ChatGPT-u.
+Preuzmi `.psd` i nastavi uređivati u **Photoshopu**. PSD možeš otvoriti i u PhotoCraftu, Affinityju ili Canvi. PNG služi za pregled, a `-source.zip` sačuvaj za novu verziju u ChatGPT-u.
 
 ## Quick start in English
 
@@ -52,9 +52,9 @@ Otvori PSD u **Photoshopu, PhotoCraftu, Affinityju ili Canvi**. PNG služi za pr
 2. Add a reference image or describe the poster you want. To try the tool first, attach the ZIP and ask for the built-in demo.
 3. Copy the prompt below.
 
-> Open the attached ZIP in Data Analysis and run the tool inside it. Make my poster in A3, A4, Instagram post, and Story formats. Keep the text and illustrations on separate layers, and give me everything in one ZIP.
+> Open the attached ZIP in Data Analysis and make my poster as an editable Photoshop file (.psd). Keep the headline, date, and venue as editable text. Put the illustration, logo, and background on separate layers so I can move them later. Include a PNG preview.
 
-Open the PSD in **Photoshop, PhotoCraft, Affinity, or Canva**. Use the PNG to preview it and keep the `-source.zip` to make another version in ChatGPT.
+Download the `.psd` and continue editing in **Photoshop**. You can also open it in PhotoCraft, Affinity, or Canva. Use the PNG to preview it and keep the `-source.zip` to make another version in ChatGPT.
 
 ## ChatGPT prompts / Upiti za ChatGPT
 
