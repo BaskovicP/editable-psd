@@ -2,7 +2,7 @@
 
 **Change the headline, update the date, or move a logo in Photoshop.** Editable PSD turns a reference design or a fresh brief into a Photoshop file with live text and named layers you can select and move.
 
-[**Download the plugin ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [Try it in ChatGPT](#try-it-in-chatgpt) · [See the examples](#see-what-gets-edited)
+[**Download the plugin ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [**Upute na hrvatskom**](#upute-na-hrvatskom) · [Try it in ChatGPT](#try-it-in-chatgpt) · [See the examples](#see-what-gets-edited)
 
 Share one ZIP. It contains the skill instructions, renderer, and demo.
 
@@ -17,6 +17,26 @@ Share one ZIP. It contains the skill instructions, renderer, and demo.
 > Open the attached editable-psd.zip in Data Analysis. Turn my design into a layered Photoshop PSD. Keep the text editable and put the important graphics on separate layers. Give me the PSD, a PNG preview, and a source ZIP.
 
 Want to see the result first? Send the ZIP by itself and ask ChatGPT to run the built-in demo. [ChatGPT file uploads](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
+
+## Upute na hrvatskom
+
+**[Preuzmi editable-psd.zip](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip).** Za preuzimanje ti ne treba GitHub račun. Datoteka će obično biti u mapi **Preuzimanja**. U ChatGPT učitaj ZIP u tom obliku.
+
+### Dodaj plugin u ChatGPT
+
+1. Ako u svom ChatGPT radnom prostoru imaš dopuštenje za dodavanje dodataka, otvori [Admin console](https://admin.openai.com/) i odaberi taj radni prostor.
+2. Otvori **Plugins → Add → Upload plugin** i odaberi preuzetu datoteku `editable-psd.zip`.
+3. Kad **Editable PSD** bude dostupan u tvom radnom prostoru, otvori novi razgovor, upiši `@`, odaberi **Editable PSD** i priloži sliku, plakat, snimku zaslona ili PDF. Možeš i opisati dizajn koji želiš.
+
+> Pomoću dodatka Editable PSD pretvori moj dizajn u Photoshop datoteku. Tekst ostavi kao slojeve koje mogu uređivati, a važne grafike stavi na zasebne slojeve koje mogu pomicati. Daj mi PSD, PNG pregled i ZIP s izvornim datotekama.
+
+### Ako nemaš opciju Upload plugin
+
+Otvori običan [ChatGPT razgovor](https://chatgpt.com/) koji podržava analizu podataka (**Data Analysis**) i rad sa ZIP datotekama. Klikni **+ → Add photos & files**, priloži isti ZIP i svoj dizajn te pošalji gornju poruku. Na početak dodaj rečenicu „Otvori priloženi ZIP i pokreni alat koji je u njemu.” Za prvu probu možeš priložiti samo ZIP i zatražiti ugrađeni demo.
+
+**Što otvaraš u Photoshopu?** Preuzmi `.psd`. Klikni tekstni sloj i koristi alat **Type (T)** za promjenu teksta ili odaberi grafički sloj i pomakni ga alatom **Move (V)**. PNG služi za pregled, a ZIP s izvornim datotekama za novu verziju u ChatGPT-u. [Slikovni primjeri](#see-what-gets-edited)
+
+[Službene upute za dodavanje plugina](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt#upload-or-update-a-plugin-zip-file) · [Prilaganje ZIP datoteka u ChatGPT](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
 
 ## See what gets edited
 
