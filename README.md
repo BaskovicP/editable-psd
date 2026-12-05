@@ -54,37 +54,61 @@ Otvori običan [ChatGPT razgovor](https://chatgpt.com/) koji podržava analizu p
 
 ### Hrvatski
 
-Ako si priložio ZIP u običan razgovor, na početak upita dodaj „Otvori priloženi `editable-psd.zip` u analizi podataka i pokreni alat koji je u njemu.” Ako je plugin već dodan, odaberi **Editable PSD** u razgovoru. Zatim kopiraj jedan upit i prilagodi detalje.
+U običnom razgovoru priloži `editable-psd.zip` i započni upit rečenicom „Otvori priloženi ZIP u analizi podataka i pokreni skriptu iz njega.” Ako je plugin već instaliran, odaberi **Editable PSD**. Za doradu prethodnog LayerRecast izvoza priloži i njegov `-source.zip`.
+
+**Isprobaj postupak koji smo provjerili u stvarnom ChatGPT razgovoru i Canvi.**
+
+> Pokreni ugrađeni župni demo iz priloženog LayerRecast ZIP-a. Naslov neka bude „Župni dan zajedništva”, a vrijeme 16:45. Izradi četiri formata — A3, A4, Instagram objavu 4:5 i Story 9:16. Zadrži uređive tekstne slojeve i zasebne ilustracije crkve i maslinove grančice. Daj mi jedan ZIP s četiri PSD-a i PNG pregledima, PDF za tisak za A3 i A4 ako je dostupan te zasebnu poveznicu za Instagram PSD da ga mogu otvoriti u Canvi.
 
 | Što želiš | Kopiraj u ChatGPT |
 | --- | --- |
 | Isprobati demo | Pokreni ugrađeni demo i daj mi PSD, PNG pregled i ZIP s izvornim datotekama. Ispiši koji su slojevi uređivi. |
 | Napraviti novi plakat | Napravi A4 plakat za župno druženje. Naslov, datum, vrijeme i mjesto stavi u zasebne uređive tekstne slojeve. Ilustraciju crkve i ukrase stavi na zasebne slojeve. Označi podatke koje još trebam potvrditi. |
+| Dobiti paket za cijeli događaj | Iz priloženog briefa izradi A3, A4, Instagram objavu i Story. Prilagodi raspored svakom formatu i izvezi sve PSD-ove i PNG preglede u jedan ZIP. |
+| Pripremiti PDF za tiskaru | Izvezi A3 RGB PDF za tisak s napustom od 3 mm na svim rubovima i oznakama reza. Provjeri dimenzije, stvarnu razlučivost slika i udaljenost teksta od reza. Priloži i uređivi PSD. |
+| Izraditi seriju plakata iz CSV-a | Uzmi priloženi `-source.zip` kao predložak. Za svaki redak iz priloženog CSV-a napravi A4 i Instagram verziju. Poveži stupce s imenima slojeva i zadrži vrijednost iz predloška kad je ćelija prazna. Sve stavi u jedan ZIP. |
+| Dodati QR za prijavu | Izradi QR od priložene poveznice i stavi ga na zaseban sloj. Očitaj QR iz izvezenih PNG-ova i PDF-ova te navedi koju si adresu očitao i u kojim datotekama. |
+| Provjeriti čitljivost | Daj mi pregled plakata u veličini za mobitel. Označi sitan tekst, slab kontrast i tekst koji je smanjen radi uklapanja. Za tiskanu verziju označi i sadržaj preblizu reza. |
 | Obnoviti plakat sa slike | Pretvori priloženi plakat u uređivi PSD. Prepiši tekst s dijakritičkim znakovima, obnovi pozadinu ispod starih slova i rekreiraj tekst kao uređive slojeve. Izdvoji logo i važne ilustracije gdje je to moguće. |
 | Uvesti stranicu PDF-a | Pretvori drugu stranicu ovog PDF-a u PSD pri 144 PPI. Zadrži uređivi tekst gdje ga možeš prepoznati i reci što je ostalo spojeno u slici. |
+| Uvesti SVG | Pretvori priloženi SVG u PSD. Zadrži podržani vidljivi tekst kao uređivi sloj i reci koji su grafički elementi postali pikseli. |
 | Složiti gotove slike | Složi priložene slike u PSD ovim redom od dna prema vrhu: pozadina, ilustracija, logo. Sačuvaj prozirnost i nazovi svaki sloj. |
 | Uzeti kadar iz videa | Izdvoji kadar na 8,5 sekundi i koristi ga kao pozadinu plakata. Dodaj naslov na zaseban uređivi sloj. |
-| Dobiti paket za cijeli događaj | Izradi isti plakat u A3 i A4 za tisak, za Instagram objavu i za Story. Prilagodi raspored svakom formatu, zadrži iste podatke i daj mi sve u jednom ZIP-u. Dodaj QR za priloženu poveznicu i provjeri ga u izvozu. |
 | Ispraviti tekst | Otvori priloženi LayerRecast `-source.zip`. Promijeni vrijeme u `18:30`, zadrži ostale elemente i izvezi novu verziju. |
-| Pripremiti za Canvu | Daj mi PSD i dodatni PPTX za Canvu. U PPTX-u zadrži zasebne uređive tekstne okvire i slike. |
+| Zamijeniti ilustraciju | Iz priloženog `-source.zip` napravi novu verziju i zamijeni sliku na sloju „Parish church illustration” priloženom slikom. Zadrži okvir, logotip i tekst. |
+| Pripremiti za Canvu | Daj mi Instagram PSD kao zasebnu datoteku za izravan uvoz u Canvu. Ako je dostupan izvoz u PPTX, dodaj ga kao rezervu sa zasebnim tekstnim okvirima i slikama. |
 | Provjeriti PSD | Pregledaj ovaj PSD. Ispiši dimenzije i nazive slojeva te reci koji su stvarno uređivi tekst, a koji su slike. |
+
+U provjeri uživo uvezli smo Instagram PSD u Canvu, promijenili naslov i zasebno pomaknuli ilustraciju crkve. Canva je pri uvozu zamijenila font naslova, pa nakon uvoza provjeri širinu teksta i prijelome redaka.
 
 ### English
 
-If you attached the ZIP to an ordinary chat, start with “Open the attached `editable-psd.zip` in Data Analysis and run the tool inside it.” If the plugin is installed, select **Editable PSD** in the chat. Then copy a prompt and fill in your details.
+In an ordinary chat, attach `editable-psd.zip` and start with “Open the attached ZIP in Data Analysis and run the script inside it.” If the plugin is installed, select **Editable PSD**. To revise a previous LayerRecast export, attach its `-source.zip` as well.
+
+**Try the workflow we tested in a live ChatGPT conversation and in Canva.**
+
+> Run the built-in parish demo from the attached LayerRecast ZIP. Set the title to “Župni dan zajedništva” and the time to 16:45. Export four formats — A3, A4, a 4:5 Instagram post, and a 9:16 Story. Keep the text editable and the church and olive sprig on separate layers. Give me one ZIP with all four PSDs and PNG previews, A3 and A4 print PDFs if available, and a separate link to the Instagram PSD so I can open it in Canva.
 
 | What you want | Copy into ChatGPT |
 | --- | --- |
 | Try the demo | Run the built-in demo and give me the PSD, PNG preview, and source ZIP. List the editable layers. |
 | Create a new poster | Make an A4 poster for a parish gathering. Put the title, date, time, and venue in separate editable text layers. Put the church illustration and decorations on separate layers. Mark any details I still need to confirm. |
+| Get a whole event pack | Make A3, A4, an Instagram post, and a Story from this brief. Adapt the layout for each format and give me all PSDs and PNG previews in one ZIP. |
+| Prepare a print PDF | Export an A3 RGB print PDF with 3 mm bleed on every edge and crop marks. Check the dimensions, effective image resolution, and how far the text is from the trim. Include the editable PSD. |
+| Generate recurring posters from a CSV | Use the attached `-source.zip` as the template. Make A4 and Instagram versions for every row of the attached CSV. Match columns to layer names and retain the template value for blank cells. Package all versions in one ZIP. |
+| Add a registration QR | Make a QR code from the supplied URL and put it on its own layer. Read the QR back from the exported PNGs and PDFs. Report the decoded address and which files it was read from. |
+| Check readability | Give me a phone-size preview. Flag small type, low contrast, and text that shrank to fit. In the print version, flag content too close to the trim. |
 | Rebuild a flat poster | Rebuild this poster as an editable PSD. Transcribe the copy with its accents, clean the artwork where the old lettering appears, and recreate it as live text. Separate the logo and key illustrations where possible. |
 | Import a PDF page | Convert page two of this PDF to a PSD at 144 PPI. Preserve supported text as editable type and tell me what remains merged into an image. |
+| Import an SVG | Convert this SVG to a PSD. Keep supported visible text editable and tell me which artwork elements became pixels. |
 | Stack prepared images | Assemble the attached images into a PSD from back to front: background, illustration, logo. Preserve transparency and name each layer. |
 | Use a frame from a video | Extract the frame at 8.5 seconds and use it as the poster background. Add the headline as a separate editable text layer. |
-| Get a whole event pack | Make A3 and A4 print posters, an Instagram post, and a Story from this brief. Keep the event details the same, adapt each layout, and give me one ZIP. Add a QR for the supplied link and check it in the exports. |
 | Revise the copy | Open the attached LayerRecast `-source.zip`. Change the time to `18:30`, keep the other elements, and export a new version. |
-| Prepare a Canva import | Give me a PSD and a Canva-ready PPTX. Keep editable text boxes and images separate in the PPTX. |
+| Replace the illustration | Make a new version from the attached `-source.zip` and replace the image on the “Parish church illustration” layer with my attached image. Keep the existing frame, logo, and text. |
+| Prepare a Canva import | Give me the Instagram PSD as a separate file for direct Canva import. If PPTX export is available, include it as a fallback with separate text boxes and images. |
 | Check a PSD | Inspect this PSD. List its dimensions and layer names, and identify which layers are live text and which are images. |
+
+In our live test, the imported Instagram PSD let us edit the headline and move the church illustration independently. Canva substituted the headline font during import, so check the text width and line breaks in the imported design.
 
 ## Terminal commands / Naredbe za terminal
 
