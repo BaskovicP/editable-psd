@@ -6,6 +6,10 @@
 
 [**Preuzmi ZIP / Download ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [Kreni u ChatGPT-u](#upute-na-hrvatskom) · [Start in English](#quick-start-in-english) · [Primjeri / Examples](#primjeri) · [Svi upiti / All prompts](#chatgpt-prompts--upiti-za-chatgpt)
 
+![Župni plakat uz PSD slojeve: uređivi tekst te zasebne ilustracije, okvir i pozadina](docs/images/layered-psd-demo.png)
+
+Sedam uređivih tekstnih slojeva i dvije samostalne ilustracije. / Seven editable text layers and two independent illustrations.
+
 ## Primjeri
 
 ### Jedan plakat, četiri formata / One poster, four formats
@@ -13,6 +17,24 @@
 ![Četiri izvoza istog župnog plakata — A3, A4, Instagram 4:5 i Story 9:16](docs/images/format-pack.png)
 
 Isti sadržaj, raspored prilagođen svakom formatu i jedan ZIP za preuzimanje. / Same event details, a layout for each format, and one ZIP to download.
+
+### Obnovi plakat sa slike / Rebuild a flat design
+
+![Izvorni plakat za radionicu kao jedna slika uz obnovljeni plakat s drugim naslovom i pomaknutim znakom](docs/images/image-to-editable-psd.png)
+
+> Pretvori ovaj plakat u uređivi PSD. Zadrži naslov kao tekst, a znak stavi na zaseban sloj. / Rebuild this poster as an editable PSD. Keep the headline as text and put the mark on its own layer.
+
+### Ponovi dizajn za idući događaj / Reuse the layout for the next event
+
+![Dva župna plakata iz istog predloška s različitim naslovima, datumima i lokacijama](docs/images/recurring-events.png)
+
+> Izradi po jedan plakat iz svakog retka tablice. Zadrži isti predložak i promijeni naziv, datum, vrijeme i mjesto. / Make one poster per spreadsheet row. Keep the same template and update the title, date, time, and venue.
+
+### Promijeni samo vrijeme / Change just the time
+
+![Izvorno i izmijenjeno vrijeme na župnom plakatu](docs/images/editable-type-before-after.png)
+
+Na istom plakatu **17:00** postaje **18:30** uređivanjem jednog sloja. / Change **17:00** to **18:30** by editing one layer.
 
 ## Upute na hrvatskom
 
@@ -33,20 +55,6 @@ Otvori PSD u **Photoshopu, PhotoCraftu, Affinityju ili Canvi**. PNG služi za pr
 > Open the attached ZIP in Data Analysis and run the tool inside it. Make my poster in A3, A4, Instagram post, and Story formats. Keep the text and illustrations on separate layers, and give me everything in one ZIP.
 
 Open the PSD in **Photoshop, PhotoCraft, Affinity, or Canva**. Use the PNG to preview it and keep the `-source.zip` to make another version in ChatGPT.
-
-## Još primjera / More examples
-
-### Obnovi plakat sa slike / Rebuild a flat design
-
-![Izvorni plakat za radionicu kao jedna slika uz obnovljeni plakat s drugim naslovom i pomaknutim znakom](docs/images/image-to-editable-psd.png)
-
-> Pretvori ovaj plakat u uređivi PSD. Zadrži naslov kao tekst, a znak stavi na zaseban sloj. / Rebuild this poster as an editable PSD. Keep the headline as text and put the mark on its own layer.
-
-### Ponovi dizajn za idući događaj / Reuse the layout for the next event
-
-![Dva župna plakata iz istog predloška s različitim naslovima, datumima i lokacijama](docs/images/recurring-events.png)
-
-> Izradi po jedan plakat iz svakog retka tablice. Zadrži isti predložak i promijeni naziv, datum, vrijeme i mjesto. / Make one poster per spreadsheet row. Keep the same template and update the title, date, time, and venue.
 
 ## ChatGPT prompts / Upiti za ChatGPT
 
@@ -119,19 +127,6 @@ In our live test, the imported Instagram PSD let us edit the headline and move t
 </details>
 
 ## Dodatne upute / More details
-
-<details>
-<summary><strong>Još dva slikovna primjera / Two more visual examples</strong></summary>
-
-**Izmjena vremena / Change the time.** Uređeni tekstni sloj mijenja **17:00** u **18:30**. / The editable time layer changes from **17:00** to **18:30**.
-
-![Izvorno i izmijenjeno vrijeme na plakatu](docs/images/editable-type-before-after.png)
-
-**Što se može uređivati / What stays editable.** Ugrađeni primjer ima 12 imenovanih slojeva, među njima sedam tekstnih i dvije samostalne ilustracije. / The built-in example has 12 named layers, including seven text layers and two independent illustrations.
-
-![Župni plakat uz pregled tekstnih i slikovnih slojeva PSD-a](docs/images/layered-psd-demo.png)
-
-</details>
 
 <details>
 <summary><strong>Instalacija plugina / Install the plugin</strong></summary>
