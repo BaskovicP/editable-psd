@@ -16,6 +16,7 @@ CHATGPT_GUIDE = (
     '- **A PDF or SVG** → Use `--convert INPUT --page N` where applicable. When PyMuPDF is available, import a document page, recover supported visible text as native type, and inspect warnings and the preview. If a graphic or type is already outlined or rasterized, reconstruct it when editability matters. Render other document types or webpages to a faithful PDF or image using available tools, then choose the same route. For multi-page work, export each requested page as a clearly named PSD.\n'
     '- **A video for a still design** → With FFmpeg available, use `--convert INPUT --timestamp SECONDS` to extract a frame as a movable pixel layer. Use that frame as artwork or reconstruct any visible copy and independently movable objects. Video tracks, audio, and motion need a video editor.\n'
     '- **An existing PSD or this tool\'s source ZIP** → Preserve the native PSD if it already satisfies the request. For source ZIP revisions, reuse the layout and assets. Apply a direct text revision with `--set "Layer name=New text"`.\n'
+    '- **An event in several sizes** → From one brief, run `--formats a3 a4 instagram story` to produce a ZIP with separate PSDs and previews. Include `--print` for the printed sizes when requested. Use `--csv EVENTS` with a template or source ZIP for repeat events. See the [poster pack workflow](references/workflows.md#poster-packs-print-and-event-templates) for named fields and image replacements.\n'
     '\n'
     '## Reconstruct faithfully\n'
     '\n'
@@ -28,6 +29,8 @@ CHATGPT_GUIDE = (
     'For precise design, write the UTF-8 layer spec and run `python editable_psd.py spec.json --out /mnt/data/psd-output` in ChatGPT, adapting paths to the actual workspace. Run the same script from a notebook with `runpy.run_path(str(script))["main"]([str(spec), "--out", str(out_dir)])` if needed.\n'
     '\n'
     'Inspect the PNG for alignment, text, edges, and visual fidelity. Check that the generated PSD reopens with the expected named layers and actual type metadata. For a strict editability request, check that the requested words are type layers and that the artwork objects have independent bounds. Correct problems before delivery. Link the PSD, PNG preview, and source ZIP. State the approximate fonts, uncertain details, or artwork visibly grouped in the result.\n'
+    '\n'
+    "For print, use `--print` and the printer's bleed and crop-mark settings. Review the report for inadequate source resolution, content near trim, and missing fonts. For mobile, use `--preflight` and inspect the phone PNG for small type, contrast, and cramped line breaks. When the user supplies a QR URL, use `--qr URL` or a named QR layer and check the decoded result for each requested export before reporting success.\n"
     '\n'
     "For PhotoCraft and Affinity, deliver the PSD. In Affinity, enable **Import PSD text as text rather than bitmap** before opening it. For Canva requests, include a `--canva` PPTX when python-pptx is available. If unavailable, explain Canva's direct PSD import and its limitations. The [editor instructions](references/workflows.md#open-the-design-in-your-editor) cover each import path.\n"
     '\n'
@@ -90,6 +93,28 @@ CHATGPT_GUIDE = (
     "- **Canva.** Drag the `.psd` onto the Canva homepage in a desktop browser and open the imported design. Canva's beta PSD importer can rasterize some content or substitute fonts. If editability is lost, import the optional `-canva.pptx` the same way. It uses a single page with editable text boxes and separate images, with visible layers included. Expect font or layout differences after Canva import. [Canva PSD guide](https://www.canva.com/help/ai-import/) · [Canva PPTX guide](https://www.canva.com/help/powerpoint-import/)\n"
     '\n'
     'Request `--canva` on a new render or a replay of a LayerRecast source ZIP. It uses python-pptx. Check availability with `--doctor`. If needed in a local Python environment, install it with `python -m pip install python-pptx`. The regular PSD export uses the usual dependencies. Use the PSD and PNG to verify appearance and the PPTX for Canva import.\n'
+    '\n'
+    '## Poster packs, print, and event templates\n'
+    '\n'
+    '```sh\n'
+    'python editable_psd.py --demo --formats a3 a4 instagram story --print --qr https://example.com/prijava --out output\n'
+    'python editable_psd.py poster.json --print --bleed-mm 3 --crop-marks --out output\n'
+    'python editable_psd.py poster.json --preflight --out output\n'
+    'python editable_psd.py design-source.zip --csv events.csv --formats a4 instagram --print --out output\n'
+    '```\n'
+    '\n'
+    '- **Format pack.** One brief produces one independent PSD, PNG, source ZIP, phone preview, and report per format. A pack ZIP contains all results and a `manifest.json` with their relative paths. `a3` and `a4` are 300 PPI print presets, `instagram` is 1080 × 1350, and `story` is 1080 × 1920. `portrait` and `square` are also available. A compact brief is laid out afresh with the same copy. For an exact layer spec, coordinates and frames adapt to the selected canvas and type and artwork keep their proportions. Review that layout after large aspect-ratio changes.\n'
+    "- **Print.** `--print` adds an RGB print PDF using the full-resolution composite. The companion PSD retains live type and movable artwork. The print PDF has separate trim and bleed boxes. `--bleed-mm` defaults to 3 on each edge. `--crop-marks` adds marks outside the bleed only when requested. In a format pack the tool adds PDFs for A3 and A4. Use the bleed and color requirements from the printer. For custom exact layouts, the PDF takes its physical size from the canvas and PPI. Set `trim_mm: [width, height]` to use an exact physical size that matches the raster's proportions. PDF printing needs PyMuPDF.\n"
+    "- **Preflight.** `--preflight`, a format pack, and print exports include a whole-page phone PNG and a JSON report. It checks fitted and small text, sampled contrast against the rendered artwork, and, for print, effective source-image PPI and the distance of text and QR from the trim. Set a print safety margin with `--safe-mm` and a source resolution threshold with `--min-image-ppi`. Review flags in the PNG. The checks are layout cues and the printer's specifications determine delivery settings.\n"
+    '- **QR.** `--qr` places the supplied HTTP or HTTPS link on an independent layer. A compact brief can also use `"qr": "https://example.com/prijava"`. An exact layout can use `{"kind":"qr","name":"Registration","value":"https://example.com/prijava","x":850,"y":520,"width":170,"height":170}` within its canvas. The report compares decoded content with the supplied URL in the exported PSD composite, full PNG, print PDF, and phone preview when present. For Canva PPTX the check reads the embedded picture. If a smaller format fails, shorten the URL or enlarge the QR and check again. QR generation and validation need OpenCV (`opencv-python-headless`).\n'
+    '\n'
+    'For recurring posters, make a UTF-8 CSV with one row per event. Use compact brief fields such as `title`, `date`, `time`, `venue`, `qr`, or the exact layer names from `--inspect` for a LayerRecast source ZIP. An optional `output_name` names the row. Leaving a cell blank keeps the template value. Use the exact name of an artwork layer as a column and the image filename as its value to replace it inside the same frame. Put replacement images next to the CSV or in a subfolder.\n'
+    '\n'
+    '```csv\n'
+    'output_name,Title,Date,Time,Venue,Parish church illustration,QR code\n'
+    'parish-june,Župno ljeto,13. lipnja,18:30,Dvorište župne crkve,images/june.png,https://example.com/lipanj\n'
+    'parish-july,Župno ljeto,11. srpnja,19:00,Župna dvorana,,https://example.com/srpanj\n'
+    '```\n'
     '\n'
     '## Reconstruct a flattened reference\n'
     '\n'
@@ -929,25 +954,26 @@ def write_canva_pptx(path, width, height, ppi, records):
         from pptx import Presentation
         from pptx.dml.color import RGBColor
         from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
-        from pptx.util import Emu, Inches, Pt
+        from pptx.util import Emu, Pt
     except ImportError as error:
         raise ValueError("Canva PPTX export requires python-pptx. Install it with pip install python-pptx.") from error
 
     deck = Presentation()
     # Keep the source aspect ratio, fitting the content within PowerPoint's slide dimensions.
     scale = min(max(1 / ppi, 1 / min(width, height)), 56 / max(width, height))
-    deck.slide_width = Inches(max(1, width * scale))
-    deck.slide_height = Inches(max(1, height * scale))
-    offset_x = (deck.slide_width - Inches(width * scale)) // 2
-    offset_y = (deck.slide_height - Inches(height * scale)) // 2
+
+    def length(pixels):
+        return Emu(round(pixels * scale * 914400))
+
+    deck.slide_width = max(914400, length(width))
+    deck.slide_height = max(914400, length(height))
+    offset_x = (deck.slide_width - length(width)) // 2
+    offset_y = (deck.slide_height - length(height)) // 2
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     notices = set()
     if offset_x > 0 or offset_y > 0:
         notices.add("The Canva PPTX has empty margins because the source aspect ratio exceeds the PowerPoint slide limit.")
     alignments = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}
-
-    def length(pixels):
-        return Inches(pixels * scale)
 
     for record in records:
         if record["hidden"]:
@@ -1010,6 +1036,601 @@ def write_canva_pptx(path, width, height, ppi, records):
     deck.save(path)
     return sorted(notices)
 
+"""Export the rendered poster at an exact physical size for printing."""
+
+import math
+
+
+_PRINT_POINTS_PER_MM = 72 / 25.4
+
+
+def _insert_print_image(page, box, image, pymupdf):
+    pixmap = pymupdf.Pixmap(pymupdf.csRGB, image.width, image.height, image.tobytes(), 0)
+    page.insert_image(box, pixmap=pixmap, keep_proportion=False)
+
+
+def _extend_print_bleed(page, image, trim, bleed, pymupdf):
+    # Extend the edge colors and place the unmodified artwork inside the trim.
+    # The strips overlap the trim by one pixel to avoid seams at fractional coordinates.
+    w, h = image.size
+    step_x, step_y = trim.width / w, trim.height / h
+    edges = (
+        ((0, 0, 1, h), (bleed.x0, trim.y0, trim.x0 + step_x, trim.y1)),
+        ((w - 1, 0, w, h), (trim.x1 - step_x, trim.y0, bleed.x1, trim.y1)),
+        ((0, 0, w, 1), (trim.x0, bleed.y0, trim.x1, trim.y0 + step_y)),
+        ((0, h - 1, w, h), (trim.x0, trim.y1 - step_y, trim.x1, bleed.y1)),
+    )
+    for pixels, box in edges:
+        _insert_print_image(page, pymupdf.Rect(box), image.crop(pixels), pymupdf)
+
+    x_corners = ((0, bleed.x0, trim.x0 + step_x / 2), (w - 1, trim.x1 - step_x / 2, bleed.x1))
+    y_corners = ((0, bleed.y0, trim.y0 + step_y / 2), (h - 1, trim.y1 - step_y / 2, bleed.y1))
+    for x, left, right in x_corners:
+        for y, top, bottom in y_corners:
+            rgb = tuple(component / 255 for component in image.getpixel((x, y)))
+            page.draw_rect((left, top, right, bottom), color=None, fill=rgb)
+
+
+def _draw_print_crop_marks(page, trim, bleed):
+    gap = _PRINT_POINTS_PER_MM
+    end = 5 * _PRINT_POINTS_PER_MM
+    marks = page.new_shape()
+    for y in (trim.y0, trim.y1):
+        marks.draw_line((bleed.x0 - end, y), (bleed.x0 - gap, y))
+        marks.draw_line((bleed.x1 + gap, y), (bleed.x1 + end, y))
+    for x in (trim.x0, trim.x1):
+        marks.draw_line((x, bleed.y0 - end), (x, bleed.y0 - gap))
+        marks.draw_line((x, bleed.y1 + gap), (x, bleed.y1 + end))
+    marks.finish(width=0.25, color=(0,), closePath=False)
+    marks.commit()
+
+
+def write_print_pdf(path, composite, ppi, *, trim_mm=None, bleed_mm=3.0, crop_marks=False):
+    """Produce and check a one-page RGB PDF with distinct trim and bleed boxes."""
+    try:
+        import pymupdf
+    except ImportError as error:
+        raise ValueError("Print PDF export requires PyMuPDF. Install it with python -m pip install PyMuPDF.") from error
+    from PIL import Image
+
+    if type(ppi) not in (int, float) or not math.isfinite(ppi) or ppi <= 0:
+        raise ValueError("Print resolution must be a positive number of pixels per inch.")
+    if type(bleed_mm) not in (int, float) or not math.isfinite(bleed_mm) or bleed_mm < 0:
+        raise ValueError("Print bleed must be a nonnegative number of millimeters.")
+    if type(crop_marks) is not bool:
+        raise ValueError("Set crop marks to true or false.")
+    if trim_mm is None:
+        trim_mm = tuple(pixels * 25.4 / ppi for pixels in composite.size)
+    if not isinstance(trim_mm, (tuple, list)) or len(trim_mm) != 2 or not all(
+        type(mm) in (int, float) and math.isfinite(mm) and mm > 0 for mm in trim_mm
+    ):
+        raise ValueError("Provide a positive trim width and height in millimeters.")
+    width, height = (mm * _PRINT_POINTS_PER_MM for mm in trim_mm)
+    bleed_pt = bleed_mm * _PRINT_POINTS_PER_MM
+    mark_margin = 6 * _PRINT_POINTS_PER_MM if crop_marks else 0
+    inset = bleed_pt + mark_margin
+    page_width, page_height = width + 2 * inset, height + 2 * inset
+    if min(width, height) < 1 or max(page_width, page_height) > 14_400:
+        raise ValueError("Print PDF trim dimensions must be at least one PDF point and the full page at most 200 inches.")
+
+    if composite.mode == "RGB":
+        paper = composite
+    else:
+        rgba = composite if composite.mode == "RGBA" else composite.convert("RGBA")
+        paper = Image.new("RGB", rgba.size, "white")
+        paper.paste(rgba, mask=rgba.getchannel("A"))
+
+    # ponytail: use the already verified raster composite at document resolution.
+    # The companion PSD carries editable type and artwork for revisions.
+    try:
+        with pymupdf.open() as document:
+            page = document.new_page(width=page_width, height=page_height)
+            # Use the PDF's stored MediaBox to keep coincident edges exactly equal.
+            media = page.mediabox
+            trim = pymupdf.Rect(inset, inset, media.width - inset, media.height - inset)
+            bleed = pymupdf.Rect(mark_margin, mark_margin,
+                                 media.width - mark_margin, media.height - mark_margin)
+            page.set_trimbox(trim)
+            page.set_bleedbox(bleed)
+            if bleed_pt:
+                _extend_print_bleed(page, paper, trim, bleed, pymupdf)
+            _insert_print_image(page, trim, paper, pymupdf)
+            if crop_marks:
+                _draw_print_crop_marks(page, trim, bleed)
+            document.save(str(path), garbage=3, deflate=True)
+
+        with pymupdf.open(str(path)) as document:
+            page = document[0]
+            if len(document) != 1 or any(
+                abs(actual - expected) > 0.02
+                for actual_box, expected_box in ((page.trimbox, trim), (page.bleedbox, bleed),
+                                                 (page.rect, media), (page.mediabox, media))
+                for actual, expected in zip(actual_box, expected_box)
+            ):
+                raise ValueError("The saved print PDF has different page, trim, or bleed dimensions.")
+            if not any((info[2], info[3]) == paper.size for info in page.get_images()):
+                raise ValueError("The saved print PDF is missing the artwork at its original resolution.")
+    except RuntimeError as error:
+        raise ValueError(f"Could not export the print PDF: {error}") from error
+
+    return {
+        "trim_mm": [round(mm, 4) for mm in trim_mm],
+        "bleed_mm": bleed_mm,
+        "crop_marks": crop_marks,
+        "trim_box_pt": list(trim),
+        "bleed_box_pt": list(bleed),
+        "page_box_pt": list(media),
+        "effective_ppi": [round(pixels * 25.4 / mm, 1) for pixels, mm in zip(paper.size, trim_mm)],
+        "color_space": "RGB",
+    }
+
+"""Check the rendered poster at its actual print size and phone preview size."""
+
+import math
+
+
+def _preflight_phone_size(canvas_size, phone_width):
+    if type(phone_width) is not int or not 1 <= phone_width <= 2000:
+        raise ValueError("Phone preview width must be a whole number from 1 to 2000 pixels.")
+    width, height = canvas_size
+    # Keep unusually tall documents visible in full without allocating an enormous preview.
+    scale = min(phone_width / width, 3 * phone_width / height)
+    return max(1, round(width * scale)), max(1, round(height * scale))
+
+
+def write_phone_preview(path, composite, phone_width=360):
+    from PIL import Image
+
+    preview = Image.new("RGBA", composite.size, "white")
+    preview.alpha_composite(composite)
+    preview.convert("RGB").resize(
+        _preflight_phone_size(composite.size, phone_width), Image.Resampling.LANCZOS,
+    ).save(path, format="PNG")
+
+
+_PREFLIGHT_LINEAR_RGB = tuple(
+    value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+    for value in (channel / 255 for channel in range(256))
+)
+
+
+def _preflight_luminance(pixel):
+    red, green, blue = pixel[:3]
+    return (0.2126 * _PREFLIGHT_LINEAR_RGB[red] + 0.7152 * _PREFLIGHT_LINEAR_RGB[green]
+            + 0.0722 * _PREFLIGHT_LINEAR_RGB[blue] + 0.05)
+
+
+def _preflight_bounds(record):
+    box = record["image"].getchannel("A").getbbox()
+    if box is None:
+        return None
+    left, top = record["left"], record["top"]
+    return left + box[0], top + box[1], left + box[2], top + box[3]
+
+
+def _preflight_low_contrast(record, visible, composite, bounds, target):
+    from PIL import Image
+
+    left, top, right, bottom = bounds
+    size = right - left, bottom - top
+    without_text = Image.new("RGBA", size, "white")
+    for other in visible:
+        if other is record:
+            continue
+        image = other["image"]
+        x, y = other["left"], other["top"]
+        ix, iy = max(left, x), max(top, y)
+        ir, ib = min(right, x + image.width), min(bottom, y + image.height)
+        if ix < ir and iy < ib:
+            without_text.alpha_composite(image.crop((ix - x, iy - y, ir - x, ib - y)), (ix - left, iy - top))
+
+    with_text = Image.new("RGBA", size, "white")
+    with_text.alpha_composite(composite.crop(bounds))
+    mask = record["image"].getchannel("A")
+    mask_pixels = mask.load()
+    back_pixels, final_pixels = without_text.load(), with_text.load()
+    # ponytail: sample the interior of glyphs locally rather than running OCR or screen simulations.
+    opacity = min(224, max(1, round(mask.getextrema()[1] * 0.85)))
+    stride = max(1, math.isqrt(size[0] * size[1] // 65_536))
+    sampled = weak = 0
+    for y in range(0, size[1], stride):
+        for x in range(0, size[0], stride):
+            if mask_pixels[x + left - record["left"], y + top - record["top"]] < opacity:
+                continue
+            bg = _preflight_luminance(back_pixels[x, y])
+            fg = _preflight_luminance(final_pixels[x, y])
+            sampled += 1
+            weak += max(bg, fg) / min(bg, fg) < target
+    return weak / sampled if sampled else 0
+
+
+def preflight_poster(records, composite, ppi, *, trim_mm=None, safe_mm=5.0, min_image_ppi=220,
+                     phone_width=360, print_mode=False):
+    findings = []
+    width, height = composite.size
+    phone_pixels, _ = _preflight_phone_size(composite.size, phone_width)
+    print_width, print_height = trim_mm or (width * 25.4 / ppi, height * 25.4 / ppi)
+    px_per_mm_x, px_per_mm_y = width / print_width, height / print_height
+    effective_canvas_ppi = min(px_per_mm_x, px_per_mm_y) * 25.4
+    visible = [record for record in records if not record["hidden"]]
+    for record in visible:
+        name, copy = record["name"], record["text"]
+        if print_mode and record.get("source_scale") is not None:
+            effective_ppi = round(effective_canvas_ppi * record["source_scale"], 1)
+            if effective_ppi < min_image_ppi:
+                findings.append({"code": "low_image_ppi", "layer": name, "effective_ppi": effective_ppi,
+                                 "minimum_ppi": min_image_ppi,
+                                 "message": f"Source image is about {effective_ppi:g} PPI at this print size. Target is {min_image_ppi:g} PPI."})
+
+        if copy is None and not record.get("qr_value"):
+            continue
+        bounds = _preflight_bounds(record)
+        if bounds is None:
+            continue
+        if print_mode:
+            left, top, right, bottom = bounds
+            distance = min(left / px_per_mm_x, (width - right) / px_per_mm_x,
+                           top / px_per_mm_y, (height - bottom) / px_per_mm_y)
+            if distance < safe_mm:
+                findings.append({"code": "safe_margin", "layer": name, "distance_mm": round(distance, 2),
+                                 "safe_mm": safe_mm,
+                                 "message": f"Visible content is {distance:.1f} mm from trim. Target is at least {safe_mm:g} mm."})
+        if copy is None:
+            continue
+
+        size = copy["size"]
+        requested = record.get("requested_size", size)
+        if requested is not None and size < requested * 0.9:
+            findings.append({"code": "reduced_to_fit", "layer": name, "requested_px": requested, "actual_px": size,
+                             "message": f"Text shrank from {requested:g} to {size:g} px to fit. Check the line breaks and layout."})
+        phone_size = size * phone_pixels / width
+        if phone_size < 12:
+            findings.append({"code": "small_phone_text", "layer": name, "phone_font_px": round(phone_size, 1),
+                             "preview_width_px": phone_pixels,
+                             "message": f"Type is about {phone_size:.1f} px in the phone preview. Review readability at that size."})
+        bold = "bold" in copy.get("font_style", "").lower()
+        is_large = (size * 72 / (px_per_mm_y * 25.4) >= (14 if bold else 18) if print_mode
+                    else phone_size >= (19 if bold else 24))
+        target = 3 if is_large else 4.5
+        weak_fraction = _preflight_low_contrast(record, visible, composite, bounds, target)
+        if weak_fraction >= 0.2:
+            findings.append({"code": "low_contrast", "layer": name, "target_ratio": target,
+                             "weak_sample_fraction": round(weak_fraction, 3),
+                             "message": f"About {weak_fraction:.0%} of sampled glyph interiors fall below {target:g}:1 contrast. Check text against the artwork."})
+    return findings
+
+"""Generate and verify QR artwork without requesting its destination URL."""
+
+import io
+import math
+from urllib.parse import urlsplit
+
+
+def _qr_backend():
+    message = "QR codes require OpenCV. Install it with python -m pip install opencv-python-headless."
+    try:
+        import cv2
+        import numpy as np
+    except (ImportError, OSError) as error:
+        raise ValueError(message) from error
+    if not hasattr(cv2, "QRCodeEncoder_create") or not hasattr(cv2, "QRCodeDetector"):
+        raise ValueError(message)
+    return cv2, np
+
+
+def make_qr_bitmap(value, size):
+    """Return an opaque, square RGBA code with integer pixels per module."""
+    from PIL import Image, ImageOps
+
+    if not isinstance(value, str) or any(
+        character.isspace() or ord(character) < 32 or character in "\\\x7f" for character in value
+    ):
+        raise ValueError("Enter a complete HTTP or HTTPS QR link without spaces.")
+    url = urlsplit(value)
+    if url.scheme not in ("http", "https") or not url.hostname:
+        raise ValueError("Enter a complete HTTP or HTTPS QR link, including the hostname.")
+    if len(value.encode("utf-8")) > 2331:
+        raise ValueError("The link is too long for a QR code. Use a shorter destination URL.")
+    if type(size) is not int or size < 1 or size * size > 30_000_000:
+        raise ValueError("The QR size must be a positive number of pixels inside the canvas limit.")
+
+    cv2, _ = _qr_backend()
+    params = cv2.QRCodeEncoder_Params()
+    params.correction_level = cv2.QRCodeEncoder_CORRECT_LEVEL_M
+    try:
+        modules = Image.fromarray(cv2.QRCodeEncoder_create(params).encode(value))
+    except cv2.error as error:
+        raise ValueError("Could not generate a QR code for this link. Try a shorter URL.") from error
+    # OpenCV supplies its own border. Standardize the quiet zone at four modules.
+    modules = ImageOps.expand(modules.crop(ImageOps.invert(modules).getbbox()), border=4, fill=255)
+    module_pixels = size // modules.width
+    if module_pixels < 1:
+        raise ValueError("The QR layer is too small for this link. Make the layer larger or use a shorter URL.")
+    side = modules.width * module_pixels
+    return modules.resize((side, side), Image.Resampling.NEAREST).convert("RGBA")
+
+
+def _qr_pixel_box(record, canvas_size, output_size, origin=(0, 0)):
+    left, top = record["left"], record["top"]
+    sx, sy = (finish / base for base, finish in zip(canvas_size, output_size))
+    x0, y0 = origin
+    return (x0 + left * sx, y0 + top * sy,
+            x0 + (left + record["image"].width) * sx, y0 + (top + record["image"].height) * sy)
+
+
+def _decode_exported_qr(image, backend):
+    from PIL import Image
+
+    cv2, np = backend
+    decoder = cv2.QRCodeDetector()
+    grayscale = image.convert("L")
+    candidates = [grayscale]
+    if 0 < min(image.size) < 200:
+        # Try two enlargements of the exported pixels for downsampled phone previews.
+        factor = math.ceil(200 / min(image.size))
+        size = (image.width * factor, image.height * factor)
+        candidates.extend(grayscale.resize(size, method)
+                          for method in (Image.Resampling.BICUBIC, Image.Resampling.NEAREST))
+    for candidate in candidates:
+        try:
+            decoded, _, _ = decoder.detectAndDecode(np.asarray(candidate))
+        except (cv2.error, UnicodeDecodeError):
+            continue
+        if decoded:
+            return decoded
+    return None
+
+
+def _qr_image_crops(path, records, canvas_size):
+    from PIL import Image
+
+    with Image.open(path) as image:
+        for record in records:
+            x0, y0, x1, y1 = _qr_pixel_box(record, canvas_size, image.size)
+            yield image.crop((math.floor(x0), math.floor(y0), math.ceil(x1), math.ceil(y1)))
+
+
+def _qr_pdf_crops(path, records, canvas_size, print_info):
+    from PIL import Image
+    try:
+        import pymupdf
+    except ImportError:
+        import fitz as pymupdf
+
+    x0, y0, x1, y1 = print_info["trim_box_pt"]
+    trim_size = (x1 - x0, y1 - y0)
+    sx, sy = (base / finish for base, finish in zip(canvas_size, trim_size))
+    with pymupdf.open(path) as document:
+        page = document[0]
+        for record in records:
+            clip = pymupdf.Rect(_qr_pixel_box(record, canvas_size, trim_size, (x0, y0)))
+            pixmap = page.get_pixmap(matrix=pymupdf.Matrix(sx, sy), clip=clip, colorspace=pymupdf.csRGB)
+            yield Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
+
+
+def _qr_pptx_pictures(path, records):
+    from PIL import Image
+    from pptx import Presentation
+
+    deck = Presentation(path)
+    pictures = {item.name: item for item in deck.slides[0].shapes if hasattr(item, "image")}
+    for record in records:
+        picture = pictures.get(record["name"])
+        if picture is None:
+            yield None
+        else:
+            with Image.open(io.BytesIO(picture.image.blob)) as image:
+                yield image.copy()
+
+
+def verify_qr_outputs(paths, qr_records, canvas_size, print_info=None):
+    """Read QR destinations back from each actual output and compare the payloads."""
+    records = [record for record in qr_records if not record.get("hidden", False)]
+    if not records:
+        return {}
+    backend = _qr_backend()
+    summaries = {}
+    for kind in ("preview", "psd", "print", "pdf", "mobile", "canva"):
+        if kind not in paths:
+            continue
+        entries = []
+        scope = "embedded_picture" if kind == "canva" else "rendered_output"
+        try:
+            if kind in ("print", "pdf"):
+                images = _qr_pdf_crops(paths[kind], records, canvas_size, print_info)
+            elif kind == "canva":
+                images = _qr_pptx_pictures(paths[kind], records)
+            else:
+                images = _qr_image_crops(paths[kind], records, canvas_size)
+            for record, image in zip(records, images):
+                decoded = _decode_exported_qr(image, backend) if image is not None else None
+                entries.append({"layer": record["name"], "expected": record["qr_value"], "decoded": decoded,
+                                "verified": decoded == record["qr_value"], "scope": scope})
+        except (OSError, ValueError, ImportError, KeyError, TypeError, RuntimeError) as error:
+            for record in records[len(entries):]:
+                entries.append({"layer": record["name"], "expected": record["qr_value"], "decoded": None,
+                                "verified": False, "scope": scope, "error": str(error)})
+        summaries[kind] = entries
+    return summaries
+
+"""Reuse a design across poster sizes and event rows."""
+
+import copy
+import csv
+
+
+BRIEF_TEXT_FIELDS = {
+    "Title": "title", "Event type": "event_type", "Date": "date", "Time": "time",
+    "Venue": "venue", "Details": "details", "Call to action": "call_to_action",
+}
+
+
+def load_event_rows(path):
+    ensure(path.stat().st_size <= 2_000_000, "Event CSV must be at most 2 MB.")
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream, strict=True)
+            columns = reader.fieldnames or []
+            ensure(columns and all(column.strip() == column and column for column in columns)
+                   and len(columns) == len(set(columns)), "CSV needs unique, nonempty column names.")
+            rows = []
+            for number, row in enumerate(reader, 2):
+                ensure(None not in row and None not in row.values(), f"CSV row {number} has the wrong number of values.")
+                if any(value.strip() for value in row.values()):
+                    rows.append((number, row))
+                ensure(len(rows) <= 100, "Provide at most 100 event rows per run.")
+    except (csv.Error, UnicodeError) as error:
+        raise ValueError(f"Read an ordinary UTF-8 comma-separated CSV: {error}") from error
+    ensure(rows, "The event CSV needs at least one populated row.")
+    return rows
+
+
+def apply_event_row(brief, row, directory):
+    overrides = {}
+    if "layers" in brief:
+        targets = {layer["name"]: layer for layer in brief["layers"]}
+    else:
+        targets = {entry.get("name", f"Artwork {i}"): entry for i, entry in enumerate(brief.get("artwork", []), 1)}
+    fields = {**BRIEF_TEXT_FIELDS, **{key: key for key in BRIEF_TEXT_FIELDS.values()}}
+    for column, value in row.items():
+        if column == "output_name":
+            continue
+        if "layers" not in brief and column in fields:
+            if value.strip():
+                brief[fields[column]] = value
+            continue
+        if column in ("qr", "QR code") and column not in targets:
+            if value.strip():
+                set_design_qr(brief, value.strip())
+            continue
+        layer = targets.get(column)
+        ensure(layer is not None, f"CSV column {column!r} does not match a field or layer in this template.")
+        kind = layer.get("kind", "image")
+        ensure(kind in ("text", "image", "qr"), f"CSV column {column!r} needs a text, image, or QR layer.")
+        if not value.strip():
+            continue
+        if kind == "text":
+            apply_revisions(brief, [f"{column}={value}"])
+        elif kind == "qr":
+            layer["value"] = value.strip()
+        else:
+            image = (directory / value.strip()).resolve()
+            ensure(image.is_relative_to(directory) and image.is_file() and image.suffix.lower() in RASTER_SUFFIXES,
+                   f"CSV image for {column!r} must be a supported image in the CSV folder or a subfolder.")
+            reference = f"csv-image:{len(overrides)}"
+            overrides[reference] = image
+            layer["file"] = reference
+    return overrides
+
+
+def set_design_qr(brief, value):
+    if "layers" not in brief:
+        brief["qr"] = value
+        return
+    matches = [layer for layer in brief["layers"] if isinstance(layer, dict) and layer.get("kind") == "qr"]
+    ensure(len(matches) <= 1, "Set individual QR values in the layer spec when the design has more than one QR layer.")
+    if matches:
+        matches[0]["value"] = value
+    else:
+        width, height = brief.get("width"), brief.get("height")
+        ensure(all(type(v) is int and v > 0 for v in (width, height)), "Set valid dimensions before adding a QR.")
+        brief["layers"].append(default_qr_layer(width, height, value))
+
+
+def resized_layout(brief, format_name):
+    if "layers" not in brief:
+        return compact_layout({**brief, "preset": format_name}), []
+
+    spec = copy.deepcopy(brief)
+    old_width, old_height = spec.get("width"), spec.get("height")
+    ensure(all(type(v) is int and v > 0 for v in (old_width, old_height)), "Template needs valid dimensions.")
+    width, height, ppi = PRESETS[format_name]
+    horizontal, vertical = width / old_width, height / old_height
+    scale = min(horizontal, vertical)
+    spec.update(width=width, height=height, ppi=ppi)
+    spec.pop("trim_mm", None)
+    if format_name in PRINT_TRIM:
+        spec["trim_mm"] = PRINT_TRIM[format_name]
+    if (width, height) == (old_width, old_height):
+        return spec, []
+
+    def resized_box(x, y, w, h):
+        left, top = round(x * horizontal), round(y * vertical)
+        return [left, top, max(1, round((x + w) * horizontal) - left),
+                max(1, round((y + h) * vertical) - top)]
+
+    notices = []
+    for layer in spec["layers"]:
+        if layer.get("kind") == "text":
+            layer["size"] = max(1, round(layer["size"] * scale))
+            if "lineHeight" in layer:
+                layer["lineHeight"] *= scale
+            if "box" in layer:
+                layer["box"] = resized_box(*layer["box"])
+            else:
+                layer["x"] *= horizontal
+                layer["y"] *= vertical
+            if "previewFile" in layer:
+                for key in ("previewFile", "previewX", "previewY"):
+                    layer.pop(key, None)
+                notices.append(f"{layer['name']}: regenerated text preview for the new format.")
+        else:
+            bounds = [layer.get("x", 0), layer.get("y", 0), layer.get("width", old_width),
+                      layer.get("height", old_height)]
+            layer.update(zip(("x", "y", "width", "height"), resized_box(*bounds)))
+            if "strokeWidth" in layer:
+                layer["strokeWidth"] = max(1, round(layer["strokeWidth"] * scale))
+    return spec, notices
+
+
+def render_campaign(template, args, slug):
+    csv_path = args.csv.resolve() if args.csv else None
+    rows = load_event_rows(csv_path) if csv_path else [(None, {})]
+    folder = reserve_output(args.out.resolve(), f"{slug}-pack")
+    outputs = []
+    try:
+        for number, row in rows:
+            brief = copy.deepcopy(template)
+            row_slug = portable_slug(row.get("output_name", ""), f"{slug}-{number - 1:02d}") if csv_path else slug
+            row_folder = reserve_output(folder, row_slug) if csv_path else folder
+            try:
+                overrides = apply_event_row(brief, row, csv_path.parent) if csv_path else {}
+                if args.qr is not None:
+                    set_design_qr(brief, args.qr)
+                for format_name in args.formats or (None,):
+                    if format_name:
+                        spec, adaptation = resized_layout(brief, format_name)
+                    else:
+                        spec, adaptation = (brief if "layers" in brief else compact_layout(brief)), []
+                    if args.changes:
+                        apply_revisions(spec, args.changes)
+                    name = f"{row_slug}-{format_name}" if format_name else row_slug
+                    spec["output_name"] = name
+                    with PosterSource(args.brief, demo=args.demo, overrides=overrides) as source:
+                        print_format = args.print_export and (format_name is None or format_name in PRINT_TRIM)
+                        result = render_and_publish(spec, source, args, name, out=row_folder, print_format=print_format,
+                                                    check=True, notices=adaptation)
+                    outputs.append({"format": format_name, "csv_row": number, **result})
+            except (ValueError, KeyError, TypeError, OSError) as error:
+                location = f"CSV row {number}" if csv_path else "Poster pack"
+                raise ValueError(f"{location}: {error}") from error
+        bundle = folder / f"{folder.name}.zip"
+        summary = []
+        for result in outputs:
+            items = {key: Path(result[key]).relative_to(folder).as_posix() for key in
+                     ("psd", "preview", "source", "print", "preflight", "mobile", "canva") if key in result}
+            summary.append({"format": result["format"], "csv_row": result["csv_row"],
+                            "width": result["width"], "height": result["height"], **items})
+        (folder / "manifest.json").write_text(json.dumps({"outputs": summary}, indent=2) + "\n", encoding="utf-8")
+        with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in sorted(folder.rglob("*")):
+                if path.is_file() and path != bundle:
+                    archive.write(path, path.relative_to(folder).as_posix())
+    except Exception:
+        shutil.rmtree(folder)
+        raise
+    return {"bundle": str(bundle), "outputs": outputs}
+
 """Portable Pillow renderer, appended after psd.py by build.py."""
 
 import argparse
@@ -1037,9 +1658,12 @@ except ImportError:
 PRESETS = {
     "portrait": (1200, 1600, 72),
     "square": (1080, 1080, 72),
+    "instagram": (1080, 1350, 72),
     "story": (1080, 1920, 72),
     "a4": (2480, 3508, 300),
+    "a3": (3508, 4961, 300),
 }
+PRINT_TRIM = {"a4": (210, 297), "a3": (297, 420)}
 THEMES = {
     "parish": ("#F4EDDB", "#233D31", "#923E2B"),
     "modern": ("#F5F5F1", "#172C46", "#AA3F2B"),
@@ -1096,13 +1720,14 @@ def check_size(data, name):
 
 
 class PosterSource:
-    def __init__(self, path=None, demo=False):
+    def __init__(self, path=None, demo=False, overrides=None):
         self.path = path
         self.demo = demo
         self.archive = None
         self.assets = {}
         self.asset_paths = {}
         self.builtins = None
+        self.overrides = overrides or {}
 
     def __enter__(self):
         if self.path is not None and self.path.suffix.lower() == ".zip":
@@ -1135,7 +1760,10 @@ class PosterSource:
         ensure(isinstance(name, str) and name.strip(), "Provide a local file path.")
         if name not in self.asset_paths:
             asset_name = name
-            if name.startswith("builtin:"):
+            if name in self.overrides:
+                replacement = self.overrides[name]
+                asset_name, data = replacement.name, read_limited(replacement)
+            elif name.startswith("builtin:"):
                 asset_name = name.removeprefix("builtin:")
                 if self.builtins is None:
                     self.builtins = demo_assets()
@@ -1248,13 +1876,13 @@ def compact_layout(brief):
          "width": width - 2 * border, "height": height - 2 * border, "strokeWidth": stroke},
     ]
 
-    def add_copy(name, copy, font, color, size, top, bottom, placeholder=False):
+    def add_copy(name, copy, font, color, size, top, bottom, placeholder=False, reserve=0):
         if copy is None or copy == "":
             return
         ensure(isinstance(copy, str) and copy.strip(), f"{name} must be a nonempty string.")
         layer = {"kind": "text", "name": name, "text": copy, "font": font, "color": color,
                  "size": round(size * width), "align": "center",
-                 "box": [margin, round(top * height), work_width, round((bottom - top) * height)]}
+                 "box": [margin, round(top * height), work_width - reserve, round((bottom - top) * height)]}
         if placeholder:
             layer["placeholder"] = True
         layers.append(layer)
@@ -1278,6 +1906,8 @@ def compact_layout(brief):
                            "x": margin + start + i * gap, "y": round(height * top), "width": finish - start,
                            "height": round(height * (bottom - top))})
 
+    qr = brief.get("qr")
+    qr_layer = default_qr_layer(width, height, qr) if qr is not None else None
     details = [
         ("Date", "date", "serif-bold", ink, .045),
         ("Time", "time", "sans-bold", accent, .024),
@@ -1304,8 +1934,21 @@ def compact_layout(brief):
         start += ((.94 - start) - row_height * len(content)) / 2
         for i, (name, copy, font, color, size, placeholder) in enumerate(content):
             top = start + i * row_height
-            add_copy(name, copy, font, color, size, top, top + row_height, placeholder)
-    return {"width": width, "height": height, "ppi": ppi, "layers": layers}
+            reserve = work_width - (qr_layer["x"] - margin) + round(width * .025) if qr_layer else 0
+            add_copy(name, copy, font, color, size, top, top + row_height, placeholder, reserve)
+    if qr_layer is not None:
+        layers.append(qr_layer)
+    spec = {"width": width, "height": height, "ppi": ppi, "layers": layers}
+    if preset in PRINT_TRIM:
+        spec["trim_mm"] = PRINT_TRIM[preset]
+    return spec
+
+
+def default_qr_layer(width, height, value):
+    margin = round(width * .065)
+    size = min(round(width * .19), round(height * .18))
+    return {"kind": "qr", "name": "QR code", "value": value, "x": width - margin - size,
+            "y": round(height * .938) - size, "width": size, "height": size}
 
 
 def text_image(layer, canvas_size, source, fonts, notices):
@@ -1408,14 +2051,17 @@ def layer_bitmap(layer, canvas_size, source):
         x, y, w, h = box_values(values, canvas_size)
         color = parse_color(layer.get("color"))
         if "strokeWidth" not in layer:
-            return Image.new("RGBA", (w, h), color), x, y
+            return Image.new("RGBA", (w, h), color), x, y, None
         stroke = layer["strokeWidth"]
         ensure(type(stroke) is int and 0 < 2 * stroke <= min(w, h), "Use a whole-pixel stroke that fits.")
         bitmap = Image.new("RGBA", (w, h))
         ImageDraw.Draw(bitmap).rectangle((0, 0, w - 1, h - 1), outline=color, width=stroke)
-        return bitmap, x, y
-    ensure(kind == "image", "Use text, rect, or image as the layer kind.")
+        return bitmap, x, y, None
+    ensure(kind in ("image", "qr"), "Use text, rect, image, or qr as the layer kind.")
     x, y, w, h = box_values([layer.get(key) for key in ("x", "y", "width", "height")], canvas_size)
+    if kind == "qr":
+        bitmap = make_qr_bitmap(layer.get("value"), min(w, h))
+        return bitmap, x + (w - bitmap.width) // 2, y + (h - bitmap.height) // 2, None
     data, packaged = source.asset(layer.get("file"))
     layer["file"] = packaged
     bitmap, _ = decode_raster(data)
@@ -1426,13 +2072,14 @@ def layer_bitmap(layer, canvas_size, source):
         bitmap = bitmap.crop(bbox)
     fit = layer.get("fit", "contain")
     ensure(fit in ("contain", "cover"), "Use contain or cover to fit artwork.")
+    scales = w / bitmap.width, h / bitmap.height
+    ratio = max(scales) if fit == "cover" else min(scales)
     if fit == "cover":
         bitmap = ImageOps.fit(bitmap, (w, h), Image.Resampling.LANCZOS)
     else:
-        ratio = min(w / bitmap.width, h / bitmap.height)
         bitmap = bitmap.resize((max(1, round(bitmap.width * ratio)), max(1, round(bitmap.height * ratio))),
                                Image.Resampling.LANCZOS)
-    return bitmap, x + (w - bitmap.width) // 2, y + (h - bitmap.height) // 2
+    return bitmap, x + (w - bitmap.width) // 2, y + (h - bitmap.height) // 2, 1 / ratio
 
 
 def apply_revisions(spec, changes):
@@ -1451,6 +2098,13 @@ def render_document(spec, source):
     ensure(all(type(n) is int and 0 < n <= 30000 for n in (width, height)) and width * height <= 30_000_000,
            "Use positive integer dimensions with at most 30 million pixels.")
     ensure(type(ppi) is int and 1 <= ppi <= 1200, "Use a whole-number resolution from 1 to 1200 PPI.")
+    trim = spec.get("trim_mm")
+    if trim is not None:
+        ensure(isinstance(trim, (tuple, list)) and len(trim) == 2 and
+               all(type(value) in (int, float) and math.isfinite(value) and value > 0 for value in trim),
+               "Use two positive millimeter dimensions for trim_mm.")
+        ensure(math.isclose(width / height, trim[0] / trim[1], rel_tol=.01),
+               "The print trim aspect ratio must match the poster canvas.")
     ensure(isinstance(spec.get("layers"), list) and 1 <= len(spec["layers"]) <= 100, "Provide 1 to 100 layers.")
     spec["ppi"] = ppi
     fonts = available_fonts()
@@ -1466,17 +2120,24 @@ def render_document(spec, source):
             hidden = layer.get("hidden", False)
             ensure(type(hidden) is bool, "Use true or false for hidden.")
             text = None
+            measures = {}
             if layer.get("kind") == "text":
                 bitmap, left, top, text = text_image(layer, (width, height), source, fonts, notices)
+                measures["requested_size"] = layer["size"]
                 layer["text"] = text["text"]
                 layer["font"] = text["font"]
                 if layer.get("placeholder"):
                     notices.add(f"Unconfirmed editable field: {name}.")
             else:
-                bitmap, left, top = layer_bitmap(layer, (width, height), source)
+                bitmap, left, top, source_scale = layer_bitmap(layer, (width, height), source)
+                if source_scale is not None:
+                    measures["source_scale"] = source_scale
+                if layer.get("kind") == "qr":
+                    measures["qr_value"] = layer["value"]
             total_pixels += bitmap.width * bitmap.height
             ensure(total_pixels <= 60_000_000, "The combined artwork layers exceed 60 million pixels.")
-            records.append({"name": name, "image": bitmap, "left": left, "top": top, "text": text, "hidden": hidden})
+            records.append({"name": name, "image": bitmap, "left": left, "top": top,
+                            "text": text, "hidden": hidden, **measures})
             if not hidden:
                 composite.alpha_composite(bitmap, (left, top))
         except (ValueError, KeyError, TypeError, OSError, Image.DecompressionBombError,
@@ -1498,28 +2159,56 @@ def render_document(spec, source):
     return psd, composite, verified, records, sorted(notices)
 
 
-def publish(out, slug, psd, composite, spec, assets, verified, records, canva):
+def reserve_output(out, slug):
     out.mkdir(parents=True, exist_ok=True)
     for version in range(1, 1000):
         name = slug if version == 1 else f"{slug}-v{version}"
         folder = out / name
         try:
             folder.mkdir()
-            break
+            return folder
         except FileExistsError:
             continue
-    else:
-        raise ValueError("Too many existing versions for this poster name.")
+    raise ValueError("Too many existing versions for this poster name.")
+
+
+def publish(out, slug, psd, composite, spec, assets, verified, records, args, print_format, check, notices):
+    folder = reserve_output(out, slug)
+    name = folder.name
     psd_path, preview, source = (folder / f"{name}{suffix}" for suffix in (".psd", ".png", "-source.zip"))
     paths = {"psd": str(psd_path), "preview": str(preview), "source": str(source)}
-    notices = []
+    report = {}
     try:
         psd_path.write_bytes(psd)
         composite.save(preview, format="PNG", dpi=(verified["ppi"], verified["ppi"]))
-        if canva:
+        if args.canva:
             pptx = folder / f"{name}-canva.pptx"
-            notices = write_canva_pptx(pptx, *composite.size, verified["ppi"], records)
+            notices.extend(write_canva_pptx(pptx, *composite.size, verified["ppi"], records))
             paths["canva"] = str(pptx)
+        if print_format:
+            pdf = folder / f"{name}-print.pdf"
+            report["print_info"] = write_print_pdf(pdf, composite, verified["ppi"], trim_mm=spec.get("trim_mm"),
+                                                    bleed_mm=args.bleed_mm, crop_marks=args.crop_marks)
+            paths["print"] = str(pdf)
+        if check:
+            mobile = folder / f"{name}-phone.png"
+            write_phone_preview(mobile, composite)
+            paths["mobile"] = str(mobile)
+            report["findings"] = preflight_poster(records, composite, verified["ppi"], trim_mm=spec.get("trim_mm"),
+                                                   safe_mm=args.safe_mm, min_image_ppi=args.min_image_ppi,
+                                                   print_mode=print_format)
+        codes = [record for record in records if "qr_value" in record and not record["hidden"]]
+        if codes:
+            report["qr_checks"] = verify_qr_outputs(paths, codes, composite.size, report.get("print_info"))
+            for kind, results in report["qr_checks"].items():
+                for result in results:
+                    if not result["verified"]:
+                        notices.append(f"{result['layer']}: QR could not be verified in {kind}.")
+        if report:
+            preflight = folder / f"{name}-preflight.json"
+            preflight.write_text(json.dumps({**report, "warnings": sorted(set(notices))}, ensure_ascii=False,
+                                            indent=2) + "\n", encoding="utf-8")
+            paths["preflight"] = str(preflight)
         with zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("poster.json", json.dumps(spec, ensure_ascii=False, indent=2) + "\n")
             for path, data in sorted(assets.items()):
@@ -1529,14 +2218,16 @@ def publish(out, slug, psd, composite, spec, assets, verified, records, canva):
     except Exception:
         shutil.rmtree(folder)
         raise
-    return paths, notices
+    return {**paths, **report}
 
 
-def render_and_publish(spec, source, args, slug):
-    psd, image, verified, records, notices = render_document(spec, source)
-    paths, export_notices = publish(args.out.resolve(), slug, psd, image, spec, source.assets,
-                                    verified, records, args.canva)
-    return {**paths, **verified, "warnings": sorted(set(notices) | set(export_notices))}
+def render_and_publish(spec, source, args, slug, *, out=None, print_format=None, check=False, notices=()):
+    psd, image, verified, records, render_notices = render_document(spec, source)
+    notices = [*notices, *render_notices]
+    print_format = args.print_export if print_format is None else print_format
+    paths = publish(out or args.out.resolve(), slug, psd, image, spec, source.assets, verified, records,
+                    args, print_format, check or args.preflight or print_format, notices)
+    return {**paths, **verified, "warnings": sorted(set(notices))}
 
 
 DEMO_BRIEF = {
@@ -1647,12 +2338,13 @@ def convert_input(args):
             default_name += f"-p{page:02d}"
         slug = portable_slug(args.name or default_name, "design")
         spec["output_name"] = slug
+        if args.qr is not None:
+            set_design_qr(spec, args.qr)
         if args.changes:
             apply_revisions(spec, args.changes)
         with PosterSource(folder / "poster.json") as source:
-            result = render_and_publish(spec, source, args, slug)
+            result = render_and_publish(spec, source, args, slug, notices=notices)
         result.update(position or {"page": page, "page_count": page_count})
-        result["warnings"] = sorted(set(notices) | set(result["warnings"]))
         return result
 
 
@@ -1667,6 +2359,17 @@ def main(argv=None):
     cli.add_argument("--timestamp", type=float, metavar="SECONDS", help="time in a video for --convert (default 0)")
     cli.add_argument("--ppi", type=int, help="resolution for --convert or --stack, default 144 for documents and 72 for images")
     cli.add_argument("--canva", action="store_true", help="also export a PPTX with text and art objects for Canva")
+    cli.add_argument("--formats", nargs="+", choices=tuple(PRESETS), metavar="PRESET",
+                     help=f"export a ZIP with one design per preset ({', '.join(PRESETS)})")
+    cli.add_argument("--csv", type=Path, metavar="EVENTS", help="create one design or pack per row of an event CSV")
+    cli.add_argument("--qr", metavar="URL", help="place a scannable QR code on its own layer")
+    cli.add_argument("--print", dest="print_export", action="store_true", help="also export a print PDF (A3/A4 in a pack)")
+    cli.add_argument("--bleed-mm", type=float, metavar="MM", help="bleed on each side in the print PDF (default 3 mm)")
+    cli.add_argument("--crop-marks", action="store_true", help="add crop marks outside the bleed")
+    cli.add_argument("--preflight", action="store_true", help="check legibility and save a phone-size preview")
+    cli.add_argument("--safe-mm", type=float, default=5.0, metavar="MM", help="print safety margin (default 5 mm)")
+    cli.add_argument("--min-image-ppi", type=int, default=220, metavar="PPI",
+                     help="warn when print artwork falls below this effective resolution (default 220)")
     modes = cli.add_mutually_exclusive_group()
     modes.add_argument("--demo", action="store_true", help="render the bundled fictional parish poster")
     modes.add_argument("--doctor", action="store_true", help="check Pillow and usable fonts")
@@ -1681,6 +2384,18 @@ def main(argv=None):
         cli.error("--page and --ppi are options for imported files. Use ppi in a JSON spec for a new design.")
     if args.timestamp is not None and args.convert is None:
         cli.error("--timestamp is for a video passed to --convert.")
+    if (args.formats or args.csv) and args.brief is None and not args.demo:
+        cli.error("--formats and --csv need a template file or --demo.")
+    if args.formats and len(args.formats) != len(set(args.formats)):
+        cli.error("List each output preset once.")
+    if args.formats and args.print_export and not set(args.formats).intersection(PRINT_TRIM):
+        cli.error("Include a3 or a4 to make print PDFs in a format pack.")
+    if (args.bleed_mm is not None or args.crop_marks) and not args.print_export:
+        cli.error("--bleed-mm and --crop-marks require --print.")
+    if args.bleed_mm is None:
+        args.bleed_mm = 3.0
+    if not math.isfinite(args.safe_mm) or args.safe_mm < 0 or args.min_image_ppi < 1:
+        cli.error("Use a finite nonnegative safe margin and a positive minimum image PPI.")
     try:
         if args.guide:
             print(CHATGPT_GUIDE)
@@ -1692,6 +2407,8 @@ def main(argv=None):
                       "pdf_svg_import": bool(importlib.util.find_spec("pymupdf") or importlib.util.find_spec("fitz")),
                       "video_frame_import": bool(shutil.which("ffmpeg")),
                       "canva_export": bool(importlib.util.find_spec("pptx")),
+                      "print_export": bool(importlib.util.find_spec("pymupdf")),
+                      "qr": bool(importlib.util.find_spec("cv2")),
                       "fonts": {family: data[1] for family, data in fonts.items()},
                       "raqm": bool(Image is not None and features.check_feature("raqm"))}
             print(json.dumps(result, ensure_ascii=False))
@@ -1707,19 +2424,24 @@ def main(argv=None):
             print(json.dumps(convert_input(args), ensure_ascii=False))
             return 0
         with PosterSource(args.brief, demo=args.demo) as source:
-            brief = source.specification()
+            brief = copy.deepcopy(source.specification())
+            fallback = "parish-gathering" if args.demo else args.brief.stem.removesuffix("-source")
+            slug = portable_slug(args.name or (fallback if args.demo else
+                                 brief.get("output_name") or brief.get("title") or fallback), "poster")
+            if args.formats or args.csv:
+                print(json.dumps(render_campaign(brief, args, slug), ensure_ascii=False))
+                return 0
+            if args.qr is not None:
+                set_design_qr(brief, args.qr)
             spec = brief if "layers" in brief else compact_layout(brief)
             if args.changes:
                 ensure(isinstance(spec["layers"], list), "Provide an array of layers before applying revisions.")
                 apply_revisions(spec, args.changes)
-            fallback = "parish-gathering" if args.demo else (args.brief.stem.removesuffix("-source") if args.brief else "poster")
-            slug = portable_slug(args.name or (fallback if args.demo else
-                                 brief.get("output_name") or brief.get("title") or fallback), "poster")
             spec["output_name"] = slug
             result = render_and_publish(spec, source, args, slug)
         print(json.dumps(result, ensure_ascii=False))
         return 0
-    except (ValueError, OSError, TypeError, zipfile.BadZipFile) as error:
+    except (ValueError, OSError, KeyError, TypeError, zipfile.BadZipFile) as error:
         print(f"PSD export failed: {error}", file=sys.stderr)
         return 2
 

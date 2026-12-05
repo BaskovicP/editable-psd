@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "editable-psd",
-  "version": "1.1.0",
-  "description": "Create layered PSDs for Photoshop, PhotoCraft, and Affinity, with optional Canva and video frame support.",
+  "version": "1.2.0",
+  "description": "Create layered PSDs and poster packs for print and social, with event templates, QR checks, and optional Canva output.",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Editable PSD",
         "shortDescription": "Create layered PSDs with live text and movable artwork.",
-        "longDescription": "Reconstruct an existing design or create a new one for Photoshop, PhotoCraft, and Affinity. Export an optional PPTX for Canva or use a video frame as artwork."
+        "longDescription": "Build or reconstruct a layered design for Photoshop, PhotoCraft, Affinity, and Canva. Export poster packs, print PDFs and recurring event templates, and check QR codes and readability."
       }
     }
   }

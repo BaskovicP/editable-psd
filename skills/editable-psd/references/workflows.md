@@ -58,6 +58,28 @@ An image imported directly becomes one movable pixel layer at its preserved dime
 
 Request `--canva` on a new render or a replay of a LayerRecast source ZIP. It uses python-pptx. Check availability with `--doctor`. If needed in a local Python environment, install it with `python -m pip install python-pptx`. The regular PSD export uses the usual dependencies. Use the PSD and PNG to verify appearance and the PPTX for Canva import.
 
+## Poster packs, print, and event templates
+
+```sh
+python editable_psd.py --demo --formats a3 a4 instagram story --print --qr https://example.com/prijava --out output
+python editable_psd.py poster.json --print --bleed-mm 3 --crop-marks --out output
+python editable_psd.py poster.json --preflight --out output
+python editable_psd.py design-source.zip --csv events.csv --formats a4 instagram --print --out output
+```
+
+- **Format pack.** One brief produces one independent PSD, PNG, source ZIP, phone preview, and report per format. A pack ZIP contains all results and a `manifest.json` with their relative paths. `a3` and `a4` are 300 PPI print presets, `instagram` is 1080 × 1350, and `story` is 1080 × 1920. `portrait` and `square` are also available. A compact brief is laid out afresh with the same copy. For an exact layer spec, coordinates and frames adapt to the selected canvas and type and artwork keep their proportions. Review that layout after large aspect-ratio changes.
+- **Print.** `--print` adds an RGB print PDF using the full-resolution composite. The companion PSD retains live type and movable artwork. The print PDF has separate trim and bleed boxes. `--bleed-mm` defaults to 3 on each edge. `--crop-marks` adds marks outside the bleed only when requested. In a format pack the tool adds PDFs for A3 and A4. Use the bleed and color requirements from the printer. For custom exact layouts, the PDF takes its physical size from the canvas and PPI. Set `trim_mm: [width, height]` to use an exact physical size that matches the raster's proportions. PDF printing needs PyMuPDF.
+- **Preflight.** `--preflight`, a format pack, and print exports include a whole-page phone PNG and a JSON report. It checks fitted and small text, sampled contrast against the rendered artwork, and, for print, effective source-image PPI and the distance of text and QR from the trim. Set a print safety margin with `--safe-mm` and a source resolution threshold with `--min-image-ppi`. Review flags in the PNG. The checks are layout cues and the printer's specifications determine delivery settings.
+- **QR.** `--qr` places the supplied HTTP or HTTPS link on an independent layer. A compact brief can also use `"qr": "https://example.com/prijava"`. An exact layout can use `{"kind":"qr","name":"Registration","value":"https://example.com/prijava","x":850,"y":520,"width":170,"height":170}` within its canvas. The report compares decoded content with the supplied URL in the exported PSD composite, full PNG, print PDF, and phone preview when present. For Canva PPTX the check reads the embedded picture. If a smaller format fails, shorten the URL or enlarge the QR and check again. QR generation and validation need OpenCV (`opencv-python-headless`).
+
+For recurring posters, make a UTF-8 CSV with one row per event. Use compact brief fields such as `title`, `date`, `time`, `venue`, `qr`, or the exact layer names from `--inspect` for a LayerRecast source ZIP. An optional `output_name` names the row. Leaving a cell blank keeps the template value. Use the exact name of an artwork layer as a column and the image filename as its value to replace it inside the same frame. Put replacement images next to the CSV or in a subfolder.
+
+```csv
+output_name,Title,Date,Time,Venue,Parish church illustration,QR code
+parish-june,Župno ljeto,13. lipnja,18:30,Dvorište župne crkve,images/june.png,https://example.com/lipanj
+parish-july,Župno ljeto,11. srpnja,19:00,Župna dvorana,,https://example.com/srpanj
+```
+
 ## Reconstruct a flattened reference
 
 1. **Inventory the elements.** Identify the layout, copy blocks, background, important art, and marks. Match the target dimensions. Use the user's exact wording and verify OCR against the visual reference, including punctuation and diacritics.

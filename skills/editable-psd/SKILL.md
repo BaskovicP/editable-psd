@@ -1,6 +1,6 @@
 ---
 name: editable-psd
-description: Create or reconstruct layered PSDs for Photoshop, PhotoCraft, and Affinity, with an optional editable PPTX for Canva. Preserve artwork and rebuild readable copy as live text from briefs, assets, flat images, PDF and SVG pages, or selected video frames. Use when design elements need independent editing.
+description: Create or reconstruct layered PSDs for Photoshop, PhotoCraft, Affinity, and Canva. Build poster packs for print and social, reuse templates across CSV event rows, export print PDFs, and check layouts and QR codes. Preserve independently editable text and artwork.
 ---
 
 # Editable PSD
@@ -17,6 +17,7 @@ Use `--doctor` to check dependencies, `--guide` to read the workflow, and `--dem
 - **A PDF or SVG** → Use `--convert INPUT --page N` where applicable. When PyMuPDF is available, import a document page, recover supported visible text as native type, and inspect warnings and the preview. If a graphic or type is already outlined or rasterized, reconstruct it when editability matters. Render other document types or webpages to a faithful PDF or image using available tools, then choose the same route. For multi-page work, export each requested page as a clearly named PSD.
 - **A video for a still design** → With FFmpeg available, use `--convert INPUT --timestamp SECONDS` to extract a frame as a movable pixel layer. Use that frame as artwork or reconstruct any visible copy and independently movable objects. Video tracks, audio, and motion need a video editor.
 - **An existing PSD or this tool's source ZIP** → Preserve the native PSD if it already satisfies the request. For source ZIP revisions, reuse the layout and assets. Apply a direct text revision with `--set "Layer name=New text"`.
+- **An event in several sizes** → From one brief, run `--formats a3 a4 instagram story` to produce a ZIP with separate PSDs and previews. Include `--print` for the printed sizes when requested. Use `--csv EVENTS` with a template or source ZIP for repeat events. See the [poster pack workflow](references/workflows.md#poster-packs-print-and-event-templates) for named fields and image replacements.
 
 ## Reconstruct faithfully
 
@@ -29,5 +30,7 @@ If a generated cleanup or cutout is visible in chat but unavailable to Python, u
 For precise design, write the UTF-8 layer spec and run `python editable_psd.py spec.json --out /mnt/data/psd-output` in ChatGPT, adapting paths to the actual workspace. Run the same script from a notebook with `runpy.run_path(str(script))["main"]([str(spec), "--out", str(out_dir)])` if needed.
 
 Inspect the PNG for alignment, text, edges, and visual fidelity. Check that the generated PSD reopens with the expected named layers and actual type metadata. For a strict editability request, check that the requested words are type layers and that the artwork objects have independent bounds. Correct problems before delivery. Link the PSD, PNG preview, and source ZIP. State the approximate fonts, uncertain details, or artwork visibly grouped in the result.
+
+For print, use `--print` and the printer's bleed and crop-mark settings. Review the report for inadequate source resolution, content near trim, and missing fonts. For mobile, use `--preflight` and inspect the phone PNG for small type, contrast, and cramped line breaks. When the user supplies a QR URL, use `--qr URL` or a named QR layer and check the decoded result for each requested export before reporting success.
 
 For PhotoCraft and Affinity, deliver the PSD. In Affinity, enable **Import PSD text as text rather than bitmap** before opening it. For Canva requests, include a `--canva` PPTX when python-pptx is available. If unavailable, explain Canva's direct PSD import and its limitations. The [editor instructions](references/workflows.md#open-the-design-in-your-editor) cover each import path.

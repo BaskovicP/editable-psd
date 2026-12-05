@@ -2,7 +2,7 @@
 
 **Turn a flat design into editable layers.** Rebuild a flyer or screenshot, or start with a fresh brief. Change the headline, update the date, or move a logo on its own layer. Open the PSD in Photoshop, PhotoCraft, or Affinity. You can also request a Canva import file.
 
-[**Download the plugin ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [**Upute na hrvatskom**](#upute-na-hrvatskom) · [ChatGPT prompts](#english) · [Terminal commands](#terminal-commands--naredbe-za-terminal) · [See the examples](#see-what-gets-edited)
+[**Download the plugin ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [**Upute na hrvatskom**](#upute-na-hrvatskom) · [Poster packs](#poster-packs--paketi-plakata) · [ChatGPT prompts](#english) · [Terminal commands](#terminal-commands--naredbe-za-terminal) · [See the examples](#see-what-gets-edited)
 
 The ZIP includes the skill instructions, renderer, and demo. In ChatGPT, look for the plugin named **Editable PSD**.
 
@@ -64,6 +64,7 @@ Ako si priložio ZIP u običan razgovor, na početak upita dodaj „Otvori prilo
 | Uvesti stranicu PDF-a | Pretvori drugu stranicu ovog PDF-a u PSD pri 144 PPI. Zadrži uređivi tekst gdje ga možeš prepoznati i reci što je ostalo spojeno u slici. |
 | Složiti gotove slike | Složi priložene slike u PSD ovim redom od dna prema vrhu: pozadina, ilustracija, logo. Sačuvaj prozirnost i nazovi svaki sloj. |
 | Uzeti kadar iz videa | Izdvoji kadar na 8,5 sekundi i koristi ga kao pozadinu plakata. Dodaj naslov na zaseban uređivi sloj. |
+| Dobiti paket za cijeli događaj | Izradi isti plakat u A3 i A4 za tisak, za Instagram objavu i za Story. Prilagodi raspored svakom formatu, zadrži iste podatke i daj mi sve u jednom ZIP-u. Dodaj QR za priloženu poveznicu i provjeri ga u izvozu. |
 | Ispraviti tekst | Otvori priloženi LayerRecast `-source.zip`. Promijeni vrijeme u `18:30`, zadrži ostale elemente i izvezi novu verziju. |
 | Pripremiti za Canvu | Daj mi PSD i dodatni PPTX za Canvu. U PPTX-u zadrži zasebne uređive tekstne okvire i slike. |
 | Provjeriti PSD | Pregledaj ovaj PSD. Ispiši dimenzije i nazive slojeva te reci koji su stvarno uređivi tekst, a koji su slike. |
@@ -80,6 +81,7 @@ If you attached the ZIP to an ordinary chat, start with “Open the attached `ed
 | Import a PDF page | Convert page two of this PDF to a PSD at 144 PPI. Preserve supported text as editable type and tell me what remains merged into an image. |
 | Stack prepared images | Assemble the attached images into a PSD from back to front: background, illustration, logo. Preserve transparency and name each layer. |
 | Use a frame from a video | Extract the frame at 8.5 seconds and use it as the poster background. Add the headline as a separate editable text layer. |
+| Get a whole event pack | Make A3 and A4 print posters, an Instagram post, and a Story from this brief. Keep the event details the same, adapt each layout, and give me one ZIP. Add a QR for the supplied link and check it in the exports. |
 | Revise the copy | Open the attached LayerRecast `-source.zip`. Change the time to `18:30`, keep the other elements, and export a new version. |
 | Prepare a Canva import | Give me a PSD and a Canva-ready PPTX. Keep editable text boxes and images separate in the PPTX. |
 | Check a PSD | Inspect this PSD. List its dimensions and layer names, and identify which layers are live text and which are images. |
@@ -94,16 +96,16 @@ If you attached the ZIP to an ordinary chat, start with “Open the attached `ed
 
 ```sh
 python3 -m pip install Pillow
-python3 -m pip install PyMuPDF python-pptx
+python3 -m pip install PyMuPDF python-pptx opencv-python-headless
 python3 editable_psd.py --help
 python3 editable_psd.py --doctor
 python3 editable_psd.py --guide
 python3 editable_psd.py --demo --out output
 ```
 
-**HR** Pillow je potreban za izradu PSD-a. PyMuPDF je opcionalan za uvoz PDF-a i SVG-a, a python-pptx za izvoz PPTX-a. Za kadar iz videa treba FFmpeg. `--doctor` provjerava dostupnost tih mogućnosti.
+**HR** Pillow je potreban za izradu PSD-a. PyMuPDF je opcionalan za uvoz PDF-a i SVG-a te izvoz PDF-a za tisak, python-pptx za PPTX, OpenCV za QR, a FFmpeg za kadar iz videa. `--doctor` provjerava dostupnost tih mogućnosti.
 
-**EN** Pillow is required to create a PSD. PyMuPDF is optional for PDF and SVG import, and python-pptx is optional for PPTX export. Video frames require FFmpeg. Use `--doctor` to check availability.
+**EN** Pillow is required to create a PSD. Optional features use PyMuPDF for PDF and SVG import and print PDF export, python-pptx for PPTX, OpenCV for QR, and FFmpeg for video frames. Use `--doctor` to check availability.
 
 ### Create, import, and stack / Izrada, uvoz i slaganje
 
@@ -135,6 +137,21 @@ python3 editable_psd.py output/parish-gathering/parish-gathering-source.zip --ca
 **HR** `--inspect` prikazuje stvarne nazive slojeva za `--set`. `--out` određuje mapu rezultata, a `--name` osnovni naziv datoteka. Kod ponovnog izvoza pod istim nazivom alat stvara novu mapu, primjerice `parish-gathering-v2`. `--canva` dodaje PPTX uz PSD. Za revizije čuvaj LayerRecastov `-source.zip` s rasporedom i slikama.
 
 **EN** `--inspect` shows the exact layer names to use with `--set`. `--out` selects the output folder, and `--name` sets the base filename. Reusing the same name creates a new folder such as `parish-gathering-v2`. `--canva` adds a PPTX alongside the PSD. Keep the LayerRecast `-source.zip` with the layout and images for future revisions.
+
+## Poster packs / Paketi plakata
+
+**HR** Iz jednog briefa dobiš zasebne uređive PSD-ove za A3, A4, Instagram objavu 4:5 i Story 9:16. `--print` dodaje RGB PDF za tiskaru s podesivim napustom i opcionalnim oznakama reza. `--preflight` daje pregled za mobitel i prijavljuje presitan tekst, slab kontrast, blizinu reza i nisku stvarnu razlučivost slika za tisak. `--qr` stavlja QR na zaseban sloj i uspoređuje očitanu poveznicu s onom koju si naveo. Uz `--csv` jedan redak predstavlja jedan događaj i može promijeniti tekst, sliku ili QR u istom predlošku.
+
+**EN** Turn one brief into separate editable PSDs for A3, A4, an Instagram post, and a Story. `--print` adds an RGB print PDF with adjustable bleed and optional crop marks. `--preflight` gives you a phone preview and flags small type, low contrast, content near trim, and low effective print resolution. `--qr` places a QR on its own layer and compares the decoded link with your input. Use `--csv` to apply one row of text, images, and QR values per event to a reusable template.
+
+```sh
+python3 editable_psd.py --demo --formats a3 a4 instagram story --print --qr https://example.com/prijava --out output
+python3 editable_psd.py poster.json --print --bleed-mm 3 --crop-marks --out output
+python3 editable_psd.py poster.json --preflight --out output
+python3 editable_psd.py design-source.zip --csv events.csv --formats a4 instagram --print --out output
+```
+
+[CSV examples, print settings, and QR checks / CSV primjeri, postavke tiska i provjera QR-a](skills/editable-psd/references/workflows.md#poster-packs-print-and-event-templates)
 
 ## See what gets edited
 
