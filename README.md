@@ -1,58 +1,59 @@
 # LayerRecast
 
-**Turn a flat design into editable layers.** Rebuild a flyer or screenshot, or start with a fresh brief. Change the headline, update the date, or move a logo on its own layer. Open the PSD in Photoshop, PhotoCraft, or Affinity. You can also request a Canva import file.
+**Napravi plakat koji možeš uređivati i nakon preuzimanja.** Promijeni datum, pomakni logo ili iz istog dizajna napravi verzije za tisak, Instagram i Story.
 
-[**Download the plugin ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [**Upute na hrvatskom**](#upute-na-hrvatskom) · [Poster packs](#poster-packs--paketi-plakata) · [ChatGPT prompts](#english) · [Terminal commands](#terminal-commands--naredbe-za-terminal) · [See the examples](#see-what-gets-edited)
+**Make a poster you can edit after downloading.** Change the date, move a logo, or adapt one design for print and social media.
 
-The ZIP includes the skill instructions, renderer, and demo. In ChatGPT, look for the plugin named **Editable PSD**.
+[**Preuzmi ZIP / Download ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [Kreni u ChatGPT-u](#upute-na-hrvatskom) · [Start in English](#quick-start-in-english) · [Primjeri / Examples](#primjeri) · [Svi upiti / All prompts](#chatgpt-prompts--upiti-za-chatgpt)
 
-![Fictional parish poster and its 12-layer PSD stack with seven editable text layers](docs/images/layered-psd-demo.png)
+## Primjeri
 
-## Try it in ChatGPT
+### Jedan plakat, četiri formata / One poster, four formats
 
-1. Attach `editable-psd.zip` to a ChatGPT conversation that supports ZIP files in Data Analysis.
-2. Add your screenshot, flyer, or artwork, or describe the design you want.
-3. Send this prompt.
+![Četiri izvoza istog župnog plakata — A3, A4, Instagram 4:5 i Story 9:16](docs/images/format-pack.png)
 
-> Open the attached editable-psd.zip in Data Analysis. Turn my design into a layered Photoshop PSD. Keep the text editable and put the important graphics on separate layers. Give me the PSD, a PNG preview, and a source ZIP.
-
-Want to see the result first? Send the ZIP by itself and ask ChatGPT to run the built-in demo. [ChatGPT file uploads](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
+Isti sadržaj, raspored prilagođen svakom formatu i jedan ZIP za preuzimanje. / Same event details, a layout for each format, and one ZIP to download.
 
 ## Upute na hrvatskom
 
-LayerRecast pretvara sliku, plakat ili predložak u Photoshop datoteku s tekstom koji možeš uređivati i grafikama koje možeš pomicati. U ChatGPT-u se plugin zove **Editable PSD**.
+1. Preuzmi `editable-psd.zip`. Za preuzimanje ti ne treba GitHub račun.
+2. Priloži ZIP u novi ChatGPT razgovor s analizom podataka. Dodaj sliku ili opiši plakat koji želiš.
+3. Kopiraj upit ispod. Za prvu probu dovoljno je priložiti ZIP i zatražiti ugrađeni demo.
 
-**[Preuzmi editable-psd.zip](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip).** Za preuzimanje ti ne treba GitHub račun. Datoteka će obično biti u mapi **Preuzimanja**. U ChatGPT učitaj ZIP u tom obliku.
+> Otvori priloženi ZIP u analizi podataka i pokreni alat iz njega. Izradi plakat u A3, A4, formatu za Instagram objavu i formatu za Story. Tekst i ilustracije stavi na zasebne slojeve i daj mi sve u jednom ZIP-u.
 
-### Dodaj plugin u ChatGPT
+Otvori PSD u **Photoshopu, PhotoCraftu, Affinityju ili Canvi**. PNG služi za pregled. Sačuvaj `-source.zip` ako želiš izraditi novu verziju u ChatGPT-u.
 
-1. Ako u svom ChatGPT radnom prostoru imaš dopuštenje za dodavanje dodataka, otvori [Admin console](https://admin.openai.com/) i odaberi taj radni prostor.
-2. Otvori **Plugins → Add → Upload plugin** i odaberi preuzetu datoteku `editable-psd.zip`.
-3. Kad **Editable PSD** bude dostupan u tvom radnom prostoru, otvori novi razgovor, upiši `@`, odaberi **Editable PSD** i priloži sliku, plakat, snimku zaslona ili PDF. Možeš i opisati dizajn koji želiš.
+## Quick start in English
 
-> Pomoću dodatka Editable PSD pretvori moj dizajn u Photoshop datoteku. Tekst ostavi kao slojeve koje mogu uređivati, a važne grafike stavi na zasebne slojeve koje mogu pomicati. Daj mi PSD, PNG pregled i ZIP s izvornim datotekama.
+1. Download `editable-psd.zip` and attach it to a new ChatGPT chat with Data Analysis.
+2. Add a reference image or describe the poster you want. To try the tool first, attach the ZIP and ask for the built-in demo.
+3. Copy the prompt below.
 
-### Ako nemaš opciju Upload plugin
+> Open the attached ZIP in Data Analysis and run the tool inside it. Make my poster in A3, A4, Instagram post, and Story formats. Keep the text and illustrations on separate layers, and give me everything in one ZIP.
 
-Otvori običan [ChatGPT razgovor](https://chatgpt.com/) koji podržava analizu podataka (**Data Analysis**) i rad sa ZIP datotekama. Klikni **+ → Add photos & files**, priloži isti ZIP i svoj dizajn te pošalji gornju poruku. Na početak dodaj rečenicu „Otvori priloženi ZIP i pokreni alat koji je u njemu.” Za prvu probu možeš priložiti samo ZIP i zatražiti ugrađeni demo.
+Open the PSD in **Photoshop, PhotoCraft, Affinity, or Canva**. Use the PNG to preview it and keep the `-source.zip` to make another version in ChatGPT.
 
-**Što otvaraš u Photoshopu?** Preuzmi `.psd`. Klikni tekstni sloj i koristi alat **Type (T)** za promjenu teksta ili odaberi grafički sloj i pomakni ga alatom **Move (V)**. PNG služi za pregled, a ZIP s izvornim datotekama za novu verziju u ChatGPT-u. [Slikovni primjeri](#see-what-gets-edited)
+## Još primjera / More examples
 
-[Službene upute za dodavanje plugina](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt#upload-or-update-a-plugin-zip-file) · [Prilaganje ZIP datoteka u ChatGPT](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
+### Obnovi plakat sa slike / Rebuild a flat design
 
-### PhotoCraft, Affinity i Canva
+![Izvorni plakat za radionicu kao jedna slika uz obnovljeni plakat s drugim naslovom i pomaknutim znakom](docs/images/image-to-editable-psd.png)
 
-- **PhotoCraft.** Otvori `.psd` u PhotoCraftu. U ugrađenom primjeru provjerili smo promjenu vremena i pomicanje ilustracije na zasebnom sloju te ponovno otvaranje spremljenog PSD-a. [PhotoCraft](https://getartcraft.com/apps/photocraft)
-- **Affinity.** U postavkama **Settings → General** uključi **Import PSD text as text rather than bitmap** pa otvori `.psd` kroz **File → Open**. [Službene upute za PSD](https://www.affinity.studio/blog/how-to-open-a-psd-file)
-- **Canva.** Na računalu povuci `.psd` na početnu stranicu Canva.com i otvori uvezeni dizajn. U ugrađenom primjeru provjerili smo promjenu vremena i zasebno pomicanje ilustracije crkve. Obje izmjene ostale su nakon ponovnog otvaranja. Ako Canva pri uvozu drugog dizajna spoji elemente, zatraži PPTX s tekstnim okvirima i zasebnim slikama. [Uvoz PSD-a](https://www.canva.com/help/ai-import/) · [Uvoz PPTX-a](https://www.canva.com/help/powerpoint-import/)
+> Pretvori ovaj plakat u uređivi PSD. Zadrži naslov kao tekst, a znak stavi na zaseban sloj. / Rebuild this poster as an editable PSD. Keep the headline as text and put the mark on its own layer.
 
-> Napravi uređivi poster i daj mi PSD, PNG pregled i dodatni PPTX za Canvu. U PPTX-u ostavi tekst u zasebnim okvirima, a svaku važnu grafiku kao zasebnu sliku.
+### Ponovi dizajn za idući događaj / Reuse the layout for the next event
 
-**Želiš plakat iz videa?** Priloži video i navedi trenutak, primjerice „Uzmi kadar na 8,5 sekundi kao pozadinu plakata”. Za izdvajanje kadra treba FFmpeg. Ako nije dostupan, priloži taj kadar kao PNG. Vremensku crtu i zvuk nastavljaš uređivati u izvornom videu.
+![Dva župna plakata iz istog predloška s različitim naslovima, datumima i lokacijama](docs/images/recurring-events.png)
+
+> Izradi po jedan plakat iz svakog retka tablice. Zadrži isti predložak i promijeni naziv, datum, vrijeme i mjesto. / Make one poster per spreadsheet row. Keep the same template and update the title, date, time, and venue.
 
 ## ChatGPT prompts / Upiti za ChatGPT
 
-### Hrvatski
+<a name="hrvatski"></a>
+
+<details>
+<summary><strong>16 gotovih upita na hrvatskom + testirani primjer</strong></summary>
 
 U običnom razgovoru priloži `editable-psd.zip` i započni upit rečenicom „Otvori priloženi ZIP u analizi podataka i pokreni skriptu iz njega.” Ako je plugin već instaliran, odaberi **Editable PSD**. Za doradu prethodnog LayerRecast izvoza priloži i njegov `-source.zip`.
 
@@ -81,7 +82,12 @@ U običnom razgovoru priloži `editable-psd.zip` i započni upit rečenicom „O
 
 U provjeri uživo uvezli smo Instagram PSD u Canvu, promijenili naslov i zasebno pomaknuli ilustraciju crkve. Canva je pri uvozu zamijenila font naslova, pa nakon uvoza provjeri širinu teksta i prijelome redaka.
 
-### English
+</details>
+
+<a name="english"></a>
+
+<details>
+<summary><strong>16 copy-paste prompts in English + a tested example</strong></summary>
 
 In an ordinary chat, attach `editable-psd.zip` and start with “Open the attached ZIP in Data Analysis and run the script inside it.” If the plugin is installed, select **Editable PSD**. To revise a previous LayerRecast export, attach its `-source.zip` as well.
 
@@ -110,7 +116,53 @@ In an ordinary chat, attach `editable-psd.zip` and start with “Open the attach
 
 In our live test, the imported Instagram PSD let us edit the headline and move the church illustration independently. Canva substituted the headline font during import, so check the text width and line breaks in the imported design.
 
-## Terminal commands / Naredbe za terminal
+</details>
+
+## Dodatne upute / More details
+
+<details>
+<summary><strong>Još dva slikovna primjera / Two more visual examples</strong></summary>
+
+**Izmjena vremena / Change the time.** Uređeni tekstni sloj mijenja **17:00** u **18:30**. / The editable time layer changes from **17:00** to **18:30**.
+
+![Izvorno i izmijenjeno vrijeme na plakatu](docs/images/editable-type-before-after.png)
+
+**Što se može uređivati / What stays editable.** Ugrađeni primjer ima 12 imenovanih slojeva, među njima sedam tekstnih i dvije samostalne ilustracije. / The built-in example has 12 named layers, including seven text layers and two independent illustrations.
+
+![Župni plakat uz pregled tekstnih i slikovnih slojeva PSD-a](docs/images/layered-psd-demo.png)
+
+</details>
+
+<details>
+<summary><strong>Instalacija plugina / Install the plugin</strong></summary>
+
+**HR** Ako u ChatGPT radnom prostoru imaš dopuštenje za dodavanje dodataka, otvori **Admin console → Plugins → Add → Upload plugin** i učitaj `editable-psd.zip`. U novom razgovoru upiši `@` i odaberi **Editable PSD**.
+
+**EN** In a ChatGPT workspace with plugin upload access, open **Admin console → Plugins → Add → Upload plugin** and upload `editable-psd.zip`. In a new chat, type `@` and select **Editable PSD**.
+
+[Dodavanje plugina / Plugin uploads](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt#upload-or-update-a-plugin-zip-file) · [Prilaganje ZIP-a u razgovor / File uploads](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
+
+</details>
+
+<details>
+<summary><strong>Otvaranje u Canvi, Affinityju i PhotoCraftu / Open in your editor</strong></summary>
+
+| Alat / Editor | Hrvatski | English |
+| --- | --- | --- |
+| Photoshop / PhotoCraft | Otvori PSD. Odaberi tekstni sloj za uređivanje ili sloj ilustracije za pomicanje. | Open the PSD. Select a text layer to edit it or an illustration layer to move it. |
+| Affinity | U **Settings → General** uključi **Import PSD text as text rather than bitmap** pa otvori PSD kroz **File → Open**. | Enable **Settings → General → Import PSD text as text rather than bitmap**, then use **File → Open** on the PSD. |
+| Canva | Na računalu povuci PSD na početnu stranicu Canva.com. Provjeri fontove i prijelome redaka. Ako se elementi spoje, zatraži i PPTX za Canvu. | On desktop, drag the PSD onto the Canva homepage. Check fonts and line breaks. If elements come through merged, ask for a Canva PPTX too. |
+
+Ručne izmjene nastavi u PSD-u koji si spremio u svom editoru. / Continue manual edits in the PSD you saved in your editor.
+
+[Službene upute za Affinity / Affinity PSD guide](https://www.affinity.studio/blog/how-to-open-a-psd-file) · [Canva PSD](https://www.canva.com/help/ai-import/) · [Canva PPTX](https://www.canva.com/help/powerpoint-import/)
+
+</details>
+
+<a name="terminal-commands--naredbe-za-terminal"></a>
+
+<details>
+<summary><strong>Naredbe za terminal i ovisnosti / Terminal commands and dependencies</strong></summary>
 
 **HR** Preuzmi i raspakiraj ZIP. Otvori terminal u mapi `skills/editable-psd/scripts`, gdje je `editable_psd.py`. Primjere poput `poster.json` zamijeni nazivom svoje datoteke ili punom putanjom. Ako na Windowsu koristiš Python Launcher, zamijeni `python3` s `py`.
 
@@ -162,7 +214,12 @@ python3 editable_psd.py output/parish-gathering/parish-gathering-source.zip --ca
 
 **EN** `--inspect` shows the exact layer names to use with `--set`. `--out` selects the output folder, and `--name` sets the base filename. Reusing the same name creates a new folder such as `parish-gathering-v2`. `--canva` adds a PPTX alongside the PSD. Keep the LayerRecast `-source.zip` with the layout and images for future revisions.
 
-## Poster packs / Paketi plakata
+</details>
+
+<a name="poster-packs--paketi-plakata"></a>
+
+<details>
+<summary><strong>Paketi plakata, tisak, QR i CSV / Poster packs, print, QR, and CSV</strong></summary>
 
 **HR** Iz jednog briefa dobiš zasebne uređive PSD-ove za A3, A4, Instagram objavu 4:5 i Story 9:16. `--print` dodaje RGB PDF za tiskaru s podesivim napustom i opcionalnim oznakama reza. `--preflight` daje pregled za mobitel i prijavljuje presitan tekst, slab kontrast, blizinu reza i nisku stvarnu razlučivost slika za tisak. `--qr` stavlja QR na zaseban sloj i uspoređuje očitanu poveznicu s onom koju si naveo. Uz `--csv` jedan redak predstavlja jedan događaj i može promijeniti tekst, sliku ili QR u istom predlošku.
 
@@ -177,38 +234,6 @@ python3 editable_psd.py design-source.zip --csv events.csv --formats a4 instagra
 
 [CSV examples, print settings, and QR checks / CSV primjeri, postavke tiska i provjera QR-a](skills/editable-psd/references/workflows.md#poster-packs-print-and-event-templates)
 
-## See what gets edited
+</details>
 
-### Update a single detail
-
-The parish flyer’s **Time** layer changes from **17:00** to **18:30**. The original PSD has 12 named layers, including seven editable text layers.
-
-![Original and revised poster crops with the time changed from 17:00 to 18:30](docs/images/editable-type-before-after.png)
-
-### Rebuild a flattened design
-
-This workshop card started as a single PNG. In the reconstructed PSD, the headline and schedule became editable text. The example changes “Zimska radionica” to “Proljetna radionica” and moves the round mark to the right on its own layer.
-
-![The original flattened workshop card alongside a revised PSD preview with editable text and a separately movable round mark](docs/images/image-to-editable-psd.png)
-
-## What you can bring
-
-| Starting point | What LayerRecast does |
-| --- | --- |
-| A sketch, a brief, or separate assets | Builds a layout with editable type and named artwork layers. |
-| A flattened flyer, screenshot, or scan | Rebuilds the visible text and isolates graphics that can be separated cleanly. A photo or complex illustration can stay together as one layer. |
-| A PDF page or SVG | Recovers supported visible text when PyMuPDF is available. You can also export a slide or document page to PDF first. |
-| An MP4, MOV, M4V, MKV, or WebM | Uses FFmpeg to extract a still at a specified time. The frame becomes artwork you can use in a design. |
-
-## What you get
-
-- **Layered PSD** — Open it in Photoshop, PhotoCraft, or Affinity. Use text layers to edit copy and select artwork layers to move them independently.
-- **PNG preview** — Review the composition or share a quick proof.
-- **Source ZIP** — Attach it in ChatGPT to generate another version from the layout and source assets. Continue edits made by hand in Photoshop in that PSD.
-- **Optional Canva PPTX** — Import a one-page design with live text boxes and separate images. The export uses python-pptx. [Editor instructions](skills/editable-psd/references/workflows.md#open-the-design-in-your-editor)
-
-## Install for repeat use
-
-In an eligible ChatGPT workspace, a workspace owner or admin with upload access can add the same ZIP through **Admin console → Plugins → Add → Upload plugin**. Enable Editable PSD when it becomes available, then ask for a layered PSD in a chat. [Plugin upload guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt#upload-or-update-a-plugin-zip-file)
-
-[Run from a terminal](#terminal-commands--naredbe-za-terminal) · [Detailed workflow and layer specification](skills/editable-psd/references/workflows.md)
+[Detaljan postupak i specifikacija slojeva / Detailed workflow and layer specification](skills/editable-psd/references/workflows.md)
