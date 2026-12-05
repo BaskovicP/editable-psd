@@ -1,10 +1,10 @@
-# Editable PSD
+# LayerRecast
 
-**Change the headline, update the date, or move a logo in Photoshop.** Editable PSD turns a reference design or a fresh brief into a Photoshop file with live text and named layers you can select and move.
+**Turn a flat design into editable Photoshop layers.** Rebuild a flyer or screenshot, or start with a fresh brief. Change the headline, update the date, or move a logo on its own layer.
 
 [**Download the plugin ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [**Upute na hrvatskom**](#upute-na-hrvatskom) · [Try it in ChatGPT](#try-it-in-chatgpt) · [See the examples](#see-what-gets-edited)
 
-Share one ZIP. It contains the skill instructions, renderer, and demo.
+The ZIP includes the skill instructions, renderer, and demo. In ChatGPT, look for the plugin named **Editable PSD**.
 
 ![Fictional parish poster and its 12-layer PSD stack with seven editable text layers](docs/images/layered-psd-demo.png)
 
@@ -19,6 +19,8 @@ Share one ZIP. It contains the skill instructions, renderer, and demo.
 Want to see the result first? Send the ZIP by itself and ask ChatGPT to run the built-in demo. [ChatGPT file uploads](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
 
 ## Upute na hrvatskom
+
+LayerRecast pretvara sliku, plakat ili predložak u Photoshop datoteku s tekstom koji možeš uređivati i grafikama koje možeš pomicati. U ChatGPT-u se plugin zove **Editable PSD**.
 
 **[Preuzmi editable-psd.zip](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip).** Za preuzimanje ti ne treba GitHub račun. Datoteka će obično biti u mapi **Preuzimanja**. U ChatGPT učitaj ZIP u tom obliku.
 
@@ -54,7 +56,7 @@ This workshop card started as a single PNG. In the reconstructed PSD, the headli
 
 ## What you can bring
 
-| Starting point | What Editable PSD does |
+| Starting point | What LayerRecast does |
 | --- | --- |
 | A sketch, a brief, or separate assets | Builds a layout with editable type and named artwork layers. |
 | A flattened flyer, screenshot, or scan | Rebuilds the visible text and isolates graphics that can be separated cleanly. A photo or complex illustration can stay together as one layer. |
