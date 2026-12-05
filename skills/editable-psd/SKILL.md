@@ -1,6 +1,6 @@
 ---
 name: editable-psd
-description: Create or reconstruct layered Photoshop PSDs from a brief, design assets, screenshots, scans, images, or PDF and SVG pages. Preserve original artwork where possible and rebuild readable copy as editable Photoshop type. Use when the requested deliverable is a PSD or independently editable design layers.
+description: Create or reconstruct layered PSDs for Photoshop, PhotoCraft, and Affinity, with an optional editable PPTX for Canva. Preserve artwork and rebuild readable copy as live text from briefs, assets, flat images, PDF and SVG pages, or selected video frames. Use when design elements need independent editing.
 ---
 
 # Editable PSD
@@ -15,6 +15,7 @@ Use `--doctor` to check dependencies, `--guide` to read the workflow, and `--dem
 - **A flattened design, screenshot, or scan with editable contents requested** → Reconstruct it. Transcribe the visible copy, make a clean artwork plate, isolate the important logos or illustrations, and place the reconstructed native type over that plate. Keep uncertain wording marked for review. One original scene may remain a single artwork layer if overlapping objects cannot be separated faithfully.
 - **An image with file conversion only requested** → Use `--convert INPUT`. This preserves the rendered image as a movable pixel layer. Use reconstruction when the user needs to change the displayed words or underlying elements.
 - **A PDF or SVG** → Use `--convert INPUT --page N` where applicable. When PyMuPDF is available, import a document page, recover supported visible text as native type, and inspect warnings and the preview. If a graphic or type is already outlined or rasterized, reconstruct it when editability matters. Render other document types or webpages to a faithful PDF or image using available tools, then choose the same route. For multi-page work, export each requested page as a clearly named PSD.
+- **A video for a still design** → With FFmpeg available, use `--convert INPUT --timestamp SECONDS` to extract a frame as a movable pixel layer. Use that frame as artwork or reconstruct any visible copy and independently movable objects. Video tracks, audio, and motion need a video editor.
 - **An existing PSD or this tool's source ZIP** → Preserve the native PSD if it already satisfies the request. For source ZIP revisions, reuse the layout and assets. Apply a direct text revision with `--set "Layer name=New text"`.
 
 ## Reconstruct faithfully
@@ -28,3 +29,5 @@ If a generated cleanup or cutout is visible in chat but unavailable to Python, u
 For precise design, write the UTF-8 layer spec and run `python editable_psd.py spec.json --out /mnt/data/psd-output` in ChatGPT, adapting paths to the actual workspace. Run the same script from a notebook with `runpy.run_path(str(script))["main"]([str(spec), "--out", str(out_dir)])` if needed.
 
 Inspect the PNG for alignment, text, edges, and visual fidelity. Check that the generated PSD reopens with the expected named layers and actual type metadata. For a strict editability request, check that the requested words are type layers and that the artwork objects have independent bounds. Correct problems before delivery. Link the PSD, PNG preview, and source ZIP. State the approximate fonts, uncertain details, or artwork visibly grouped in the result.
+
+For PhotoCraft and Affinity, deliver the PSD. In Affinity, enable **Import PSD text as text rather than bitmap** before opening it. For Canva requests, include a `--canva` PPTX when python-pptx is available. If unavailable, explain Canva's direct PSD import and its limitations. The [editor instructions](references/workflows.md#open-the-design-in-your-editor) cover each import path.

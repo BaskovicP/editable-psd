@@ -34,17 +34,29 @@ with ZipFile(package) as archive, TemporaryDirectory() as working:
 python editable_psd.py --demo --out output
 python editable_psd.py --convert reference.png --out output
 python editable_psd.py --convert brochure.pdf --page 2 --ppi 144 --out output
+python editable_psd.py --convert clip.mp4 --timestamp 8.5 --out output
 python editable_psd.py --stack background.png portrait.png logo.png --out output
 python editable_psd.py design.json --out output
+python editable_psd.py design.json --canva --out output
 python editable_psd.py design-source.zip --set "Headline=New title" --out output
 python editable_psd.py --inspect output/design/design.psd
 ```
 
 `--convert` imports a supported image or selected frame, PDF page, or SVG. Use one-based `--page` and check the returned page information. PDF and SVG use 144 PPI by default. Image inputs keep their original pixel dimensions. Many document types can first be exported as a PDF by their native applications.
 
+For MP4, MOV, M4V, MKV, and WebM, `--timestamp` selects a still in seconds, starting at zero. FFmpeg must be available. The PSD and source ZIP carry the selected still. For video editing, retain the original clip and use a video editor for its timeline and audio. If FFmpeg is unavailable, export a still elsewhere and import it as a PNG.
+
 An image imported directly becomes one movable pixel layer at its preserved dimensions. To edit words printed into the image, use the reconstruction route below. Direct document import recovers supported visible text where possible and keeps complex or already merged content as artwork. Consult the report for the actual result.
 
 `--stack` accepts prepared images from back to front and uses each filename to name its layer. It preserves dimensions and centers smaller images. Give transparent assets a full canvas for fixed placement, or use the layer spec for exact coordinates.
+
+## Open the design in your editor
+
+- **Photoshop or PhotoCraft.** Open the `.psd` as a document. Choose a type layer to edit the text or an artwork layer to reposition it. A missing font can change text appearance. [PhotoCraft](https://getartcraft.com/apps/photocraft)
+- **Affinity.** Enable **Settings → General → Import PSD text as text rather than bitmap**, then use **File → Open** on the `.psd`. Save a working copy in Affinity if you plan to continue there. [Affinity PSD import guide](https://www.affinity.studio/blog/how-to-open-a-psd-file)
+- **Canva.** Drag the `.psd` onto the Canva homepage in a desktop browser and open the imported design. Canva's beta PSD importer can rasterize some content or substitute fonts. If editability is lost, import the optional `-canva.pptx` the same way. It uses a single page with editable text boxes and separate images, with visible layers included. Expect font or layout differences after Canva import. [Canva PSD guide](https://www.canva.com/help/ai-import/) · [Canva PPTX guide](https://www.canva.com/help/powerpoint-import/)
+
+Request `--canva` on a new render or a replay of a LayerRecast source ZIP. It uses python-pptx. Check availability with `--doctor`. If needed in a local Python environment, install it with `python -m pip install python-pptx`. The regular PSD export uses the usual dependencies. Use the PSD and PNG to verify appearance and the PPTX for Canva import.
 
 ## Reconstruct a flattened reference
 

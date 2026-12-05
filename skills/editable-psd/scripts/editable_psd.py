@@ -14,6 +14,7 @@ CHATGPT_GUIDE = (
     '- **A flattened design, screenshot, or scan with editable contents requested** → Reconstruct it. Transcribe the visible copy, make a clean artwork plate, isolate the important logos or illustrations, and place the reconstructed native type over that plate. Keep uncertain wording marked for review. One original scene may remain a single artwork layer if overlapping objects cannot be separated faithfully.\n'
     '- **An image with file conversion only requested** → Use `--convert INPUT`. This preserves the rendered image as a movable pixel layer. Use reconstruction when the user needs to change the displayed words or underlying elements.\n'
     '- **A PDF or SVG** → Use `--convert INPUT --page N` where applicable. When PyMuPDF is available, import a document page, recover supported visible text as native type, and inspect warnings and the preview. If a graphic or type is already outlined or rasterized, reconstruct it when editability matters. Render other document types or webpages to a faithful PDF or image using available tools, then choose the same route. For multi-page work, export each requested page as a clearly named PSD.\n'
+    '- **A video for a still design** → With FFmpeg available, use `--convert INPUT --timestamp SECONDS` to extract a frame as a movable pixel layer. Use that frame as artwork or reconstruct any visible copy and independently movable objects. Video tracks, audio, and motion need a video editor.\n'
     '- **An existing PSD or this tool\'s source ZIP** → Preserve the native PSD if it already satisfies the request. For source ZIP revisions, reuse the layout and assets. Apply a direct text revision with `--set "Layer name=New text"`.\n'
     '\n'
     '## Reconstruct faithfully\n'
@@ -27,6 +28,8 @@ CHATGPT_GUIDE = (
     'For precise design, write the UTF-8 layer spec and run `python editable_psd.py spec.json --out /mnt/data/psd-output` in ChatGPT, adapting paths to the actual workspace. Run the same script from a notebook with `runpy.run_path(str(script))["main"]([str(spec), "--out", str(out_dir)])` if needed.\n'
     '\n'
     'Inspect the PNG for alignment, text, edges, and visual fidelity. Check that the generated PSD reopens with the expected named layers and actual type metadata. For a strict editability request, check that the requested words are type layers and that the artwork objects have independent bounds. Correct problems before delivery. Link the PSD, PNG preview, and source ZIP. State the approximate fonts, uncertain details, or artwork visibly grouped in the result.\n'
+    '\n'
+    "For PhotoCraft and Affinity, deliver the PSD. In Affinity, enable **Import PSD text as text rather than bitmap** before opening it. For Canva requests, include a `--canva` PPTX when python-pptx is available. If unavailable, explain Canva's direct PSD import and its limitations. The [editor instructions](references/workflows.md#open-the-design-in-your-editor) cover each import path.\n"
     '\n'
     '# Editable PSD workflows\n'
     '\n'
@@ -64,17 +67,29 @@ CHATGPT_GUIDE = (
     'python editable_psd.py --demo --out output\n'
     'python editable_psd.py --convert reference.png --out output\n'
     'python editable_psd.py --convert brochure.pdf --page 2 --ppi 144 --out output\n'
+    'python editable_psd.py --convert clip.mp4 --timestamp 8.5 --out output\n'
     'python editable_psd.py --stack background.png portrait.png logo.png --out output\n'
     'python editable_psd.py design.json --out output\n'
+    'python editable_psd.py design.json --canva --out output\n'
     'python editable_psd.py design-source.zip --set "Headline=New title" --out output\n'
     'python editable_psd.py --inspect output/design/design.psd\n'
     '```\n'
     '\n'
     '`--convert` imports a supported image or selected frame, PDF page, or SVG. Use one-based `--page` and check the returned page information. PDF and SVG use 144 PPI by default. Image inputs keep their original pixel dimensions. Many document types can first be exported as a PDF by their native applications.\n'
     '\n'
+    'For MP4, MOV, M4V, MKV, and WebM, `--timestamp` selects a still in seconds, starting at zero. FFmpeg must be available. The PSD and source ZIP carry the selected still. For video editing, retain the original clip and use a video editor for its timeline and audio. If FFmpeg is unavailable, export a still elsewhere and import it as a PNG.\n'
+    '\n'
     'An image imported directly becomes one movable pixel layer at its preserved dimensions. To edit words printed into the image, use the reconstruction route below. Direct document import recovers supported visible text where possible and keeps complex or already merged content as artwork. Consult the report for the actual result.\n'
     '\n'
     '`--stack` accepts prepared images from back to front and uses each filename to name its layer. It preserves dimensions and centers smaller images. Give transparent assets a full canvas for fixed placement, or use the layer spec for exact coordinates.\n'
+    '\n'
+    '## Open the design in your editor\n'
+    '\n'
+    '- **Photoshop or PhotoCraft.** Open the `.psd` as a document. Choose a type layer to edit the text or an artwork layer to reposition it. A missing font can change text appearance. [PhotoCraft](https://getartcraft.com/apps/photocraft)\n'
+    '- **Affinity.** Enable **Settings → General → Import PSD text as text rather than bitmap**, then use **File → Open** on the `.psd`. Save a working copy in Affinity if you plan to continue there. [Affinity PSD import guide](https://www.affinity.studio/blog/how-to-open-a-psd-file)\n'
+    "- **Canva.** Drag the `.psd` onto the Canva homepage in a desktop browser and open the imported design. Canva's beta PSD importer can rasterize some content or substitute fonts. If editability is lost, import the optional `-canva.pptx` the same way. It uses a single page with editable text boxes and separate images, with visible layers included. Expect font or layout differences after Canva import. [Canva PSD guide](https://www.canva.com/help/ai-import/) · [Canva PPTX guide](https://www.canva.com/help/powerpoint-import/)\n"
+    '\n'
+    'Request `--canva` on a new render or a replay of a LayerRecast source ZIP. It uses python-pptx. Check availability with `--doctor`. If needed in a local Python environment, install it with `python -m pip install python-pptx`. The regular PSD export uses the usual dependencies. Use the PSD and PNG to verify appearance and the PPTX for Canva import.\n'
     '\n'
     '## Reconstruct a flattened reference\n'
     '\n'
@@ -904,6 +919,97 @@ def prepare_document(input_path: Path, page_number: int, ppi: int, folder: Path)
             notices = [_PDF_RASTER_NOTICE]
         return {"width": w, "height": h, "ppi": ppi, "layers": layers}, notices, count
 
+"""Export placed artwork and live type as an editable one-slide presentation."""
+
+import io
+
+
+def write_canva_pptx(path, width, height, ppi, records):
+    try:
+        from pptx import Presentation
+        from pptx.dml.color import RGBColor
+        from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+        from pptx.util import Emu, Inches, Pt
+    except ImportError as error:
+        raise ValueError("Canva PPTX export requires python-pptx. Install it with pip install python-pptx.") from error
+
+    deck = Presentation()
+    # Keep the source aspect ratio, fitting the content within PowerPoint's slide dimensions.
+    scale = min(max(1 / ppi, 1 / min(width, height)), 56 / max(width, height))
+    deck.slide_width = Inches(max(1, width * scale))
+    deck.slide_height = Inches(max(1, height * scale))
+    offset_x = (deck.slide_width - Inches(width * scale)) // 2
+    offset_y = (deck.slide_height - Inches(height * scale)) // 2
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    notices = set()
+    if offset_x > 0 or offset_y > 0:
+        notices.add("The Canva PPTX has empty margins because the source aspect ratio exceeds the PowerPoint slide limit.")
+    alignments = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}
+
+    def length(pixels):
+        return Inches(pixels * scale)
+
+    for record in records:
+        if record["hidden"]:
+            continue
+        bitmap = record["image"]
+        copy = record["text"]
+        if copy is None:
+            artwork = io.BytesIO()
+            bitmap.save(artwork, format="PNG")
+            picture = slide.shapes.add_picture(artwork, offset_x + length(record["left"]),
+                                               offset_y + length(record["top"]),
+                                               length(bitmap.width), length(bitmap.height))
+            picture.name = record["name"]
+            continue
+
+        size = copy["size"]
+        size_pt = size * scale * 72
+        if not 1 <= size_pt <= 4000:
+            notices.add("The Canva PPTX adjusted a font size outside PowerPoint's range of 1 to 4,000 points.")
+        if copy["scale_x"] != 1 or copy["has_text_preview"]:
+            notices.add("The Canva PPTX uses live type metrics for styled text. Stretching and custom text previews can differ.")
+        # A box wider than the existing text gives Canva room for font substitutions and later edits.
+        x = copy["x"]
+        left_extent = max(0, x - record["left"])
+        right_extent = max(0, record["left"] + bitmap.width - x)
+        alignment = copy["align"]
+        extent = {"left": right_extent, "center": max(left_extent, right_extent), "right": left_extent}[alignment]
+        ratio = max(1, 1 / max(.1, copy["scale_x"]))
+        width_to_anchor = min(width, extent * ratio * 1.15 + size / 2)
+        start = x - {"left": 0, "center": width_to_anchor, "right": width_to_anchor}[alignment]
+        box_width = (2 if alignment == "center" else 1) * width_to_anchor
+        ascent = copy["font_ascent"]
+        lines = copy["text"].split("\n")
+        line_height = min(copy["line_height"], 1584 / (scale * 72))
+        if len(lines) > 1 and line_height < copy["line_height"]:
+            notices.add("The Canva PPTX reduced line spacing above PowerPoint's 1,584-point limit.")
+        box_height = ascent + size / 2 + (len(lines) - 1) * line_height
+        shape = slide.shapes.add_textbox(offset_x + length(start), offset_y + length(copy["y"] - ascent),
+                                         length(box_width), length(box_height))
+        shape.name = record["name"]
+        frame = shape.text_frame
+        frame.margin_left = frame.margin_right = frame.margin_top = frame.margin_bottom = Emu(0)
+        frame.vertical_anchor = MSO_ANCHOR.TOP
+        frame.auto_size = MSO_AUTO_SIZE.NONE
+        frame.word_wrap = False
+        frame.text = copy["text"]
+        style = copy["font_style"].lower()
+        for paragraph in frame.paragraphs:
+            paragraph.alignment = alignments[alignment]
+            paragraph.space_before = paragraph.space_after = Pt(0)
+            if len(lines) > 1:
+                paragraph.line_spacing = Pt(min(1584, line_height * scale * 72))
+            for font in (paragraph.font, *(run.font for run in paragraph.runs)):
+                font.name = copy["font_family"]
+                font.bold = "bold" in style
+                font.italic = "italic" in style or "oblique" in style
+                font.size = Pt(max(1, min(4000, size_pt)))
+                font.color.rgb = RGBColor(*copy["color"])
+
+    deck.save(path)
+    return sorted(notices)
+
 """Portable Pillow renderer, appended after psd.py by build.py."""
 
 import argparse
@@ -914,6 +1020,7 @@ import json
 import math
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unicodedata
@@ -1256,9 +1363,12 @@ def text_image(layer, canvas_size, source, fonts, notices):
         ensure(all(type(v) in (int, float) and math.isfinite(v) for v in (x, y)),
                "Provide x (type anchor) and y (first baseline), or a text box.")
 
+    font_family, font_style = font.getname()
     type_data = {
         "text": message, "x": x, "y": y, "size": size, "line_height": leading,
         "color": color, "align": align, "font": postscript, "scale_x": scale_x,
+        "font_family": font_family, "font_style": font_style, "font_ascent": font.getmetrics()[0],
+        "has_text_preview": "previewFile" in layer,
     }
     if "previewFile" in layer:
         data, path = source.asset(layer["previewFile"])
@@ -1385,10 +1495,10 @@ def render_document(spec, source):
                (actual["left"], actual["top"], actual["right"], actual["bottom"]) ==
                (x, y, x + expected["image"].width, y + expected["image"].height),
                f"PSD verification failed for {expected['name']}.")
-    return psd, composite, verified, sorted(notices)
+    return psd, composite, verified, records, sorted(notices)
 
 
-def publish(out, slug, psd, composite, spec, assets, verified):
+def publish(out, slug, psd, composite, spec, assets, verified, records, canva):
     out.mkdir(parents=True, exist_ok=True)
     for version in range(1, 1000):
         name = slug if version == 1 else f"{slug}-v{version}"
@@ -1401,9 +1511,15 @@ def publish(out, slug, psd, composite, spec, assets, verified):
     else:
         raise ValueError("Too many existing versions for this poster name.")
     psd_path, preview, source = (folder / f"{name}{suffix}" for suffix in (".psd", ".png", "-source.zip"))
+    paths = {"psd": str(psd_path), "preview": str(preview), "source": str(source)}
+    notices = []
     try:
         psd_path.write_bytes(psd)
         composite.save(preview, format="PNG", dpi=(verified["ppi"], verified["ppi"]))
+        if canva:
+            pptx = folder / f"{name}-canva.pptx"
+            notices = write_canva_pptx(pptx, *composite.size, verified["ppi"], records)
+            paths["canva"] = str(pptx)
         with zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("poster.json", json.dumps(spec, ensure_ascii=False, indent=2) + "\n")
             for path, data in sorted(assets.items()):
@@ -1413,7 +1529,14 @@ def publish(out, slug, psd, composite, spec, assets, verified):
     except Exception:
         shutil.rmtree(folder)
         raise
-    return {"psd": str(psd_path), "preview": str(preview), "source": str(source)}
+    return paths, notices
+
+
+def render_and_publish(spec, source, args, slug):
+    psd, image, verified, records, notices = render_document(spec, source)
+    paths, export_notices = publish(args.out.resolve(), slug, psd, image, spec, source.assets,
+                                    verified, records, args.canva)
+    return {**paths, **verified, "warnings": sorted(set(notices) | set(export_notices))}
 
 
 DEMO_BRIEF = {
@@ -1429,6 +1552,25 @@ DEMO_BRIEF = {
 
 RASTER_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".gif", ".bmp", ".avif"}
 DOCUMENT_SUFFIXES = {".pdf", ".svg"}
+VIDEO_FORMATS = {".mp4": "mov", ".mov": "mov", ".m4v": "mov", ".mkv": "matroska", ".webm": "matroska"}
+
+
+def extract_video_frame(path, timestamp, output):
+    ffmpeg = shutil.which("ffmpeg")
+    ensure(ffmpeg, "Install FFmpeg to import a video frame, or export the frame to PNG first.")
+    ensure(path.is_file(), f"Video file {path.name} was not found.")
+    try:
+        result = subprocess.run(
+            [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-ss", f"{timestamp:.9f}",
+             "-protocol_whitelist", "file", "-f", VIDEO_FORMATS[path.suffix.lower()],
+             "-max_pixels", "30000000", "-i", str(path.resolve()), "-map", "0:V:0",
+             "-frames:v", "1", "-update", "1", str(output)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=30,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise ValueError(f"{path.name}: extracting a frame exceeded 30 seconds.") from error
+    ensure(result.returncode == 0 and output.is_file(),
+           f"{path.name}: no frame at {timestamp:g}s. Check the timestamp, video format, and dimensions.")
 
 
 def prepare_rasters(paths, page, ppi, folder):
@@ -1466,19 +1608,32 @@ def convert_input(args):
     ensure(page > 0, "Select a page or frame starting at 1.")
     ensure(args.stack is None or args.page is None, "--page is for a single source. Use still images with --stack.")
     document = args.convert is not None and args.convert.suffix.lower() in DOCUMENT_SUFFIXES
+    video = args.convert is not None and args.convert.suffix.lower() in VIDEO_FORMATS
+    ensure(args.timestamp is None or video, "--timestamp is for a video passed to --convert.")
+    ensure(not video or args.page is None, "Use --timestamp with a video and --page with PDFs or animated images.")
     ppi = args.ppi if args.ppi is not None else (144 if document else 72)
     ensure(1 <= ppi <= 1200, "Use a whole-number resolution from 1 to 1200 PPI.")
     with tempfile.TemporaryDirectory(prefix="editable-psd-") as directory:
         folder = Path(directory)
+        position = {}
         if document:
             try:
                 spec, notices, page_count = prepare_document(args.convert, page, ppi, folder)
             except (OSError, RuntimeError, ValueError) as error:
                 raise ValueError(f"{args.convert.name}: {error}") from error
             default_name = args.convert.stem
+        elif video:
+            timestamp = 0.0 if args.timestamp is None else args.timestamp
+            ensure(math.isfinite(timestamp) and timestamp >= 0, "Use a finite nonnegative timestamp in seconds.")
+            default_name = f"{args.convert.stem}-frame"
+            frame = folder / f"{portable_slug(default_name, 'video-frame')}.png"
+            extract_video_frame(args.convert, timestamp, frame)
+            spec, page_count = prepare_rasters([frame], 1, ppi, folder)
+            position["timestamp"] = timestamp
+            notices = ["The selected video frame is a single pixel layer. Reconstruct any words and objects that need separate editing."]
         else:
             if args.convert is not None and args.convert.suffix.lower() not in RASTER_SUFFIXES:
-                raise ValueError("Convert a raster image, PDF, or SVG. Use an existing PSD directly, "
+                raise ValueError("Convert a raster image, PDF, SVG, or supported video frame. Use an existing PSD directly, "
                                  "or export the page or design to PDF or PNG first.")
             spec, page_count = prepare_rasters(args.stack or [args.convert], page, ppi, folder)
             if args.stack is None:
@@ -1495,10 +1650,10 @@ def convert_input(args):
         if args.changes:
             apply_revisions(spec, args.changes)
         with PosterSource(folder / "poster.json") as source:
-            psd, image, verified, render_notices = render_document(spec, source)
-            paths = publish(args.out.resolve(), slug, psd, image, spec, source.assets, verified)
-        return {**paths, **verified, "page": page, "page_count": page_count,
-                "warnings": sorted(set(notices) | set(render_notices))}
+            result = render_and_publish(spec, source, args, slug)
+        result.update(position or {"page": page, "page_count": page_count})
+        result["warnings"] = sorted(set(notices) | set(result["warnings"]))
+        return result
 
 
 def main(argv=None):
@@ -1509,19 +1664,23 @@ def main(argv=None):
     cli.add_argument("--set", dest="changes", action="append", default=[], metavar="LAYER=TEXT",
                      help="replace a named type layer, keeping other layers and source artwork")
     cli.add_argument("--page", type=int, help="page or frame for --convert, starting at 1 (default 1)")
+    cli.add_argument("--timestamp", type=float, metavar="SECONDS", help="time in a video for --convert (default 0)")
     cli.add_argument("--ppi", type=int, help="resolution for --convert or --stack, default 144 for documents and 72 for images")
+    cli.add_argument("--canva", action="store_true", help="also export a PPTX with text and art objects for Canva")
     modes = cli.add_mutually_exclusive_group()
     modes.add_argument("--demo", action="store_true", help="render the bundled fictional parish poster")
     modes.add_argument("--doctor", action="store_true", help="check Pillow and usable fonts")
     modes.add_argument("--guide", action="store_true", help="print the ChatGPT workflow and JSON examples")
     modes.add_argument("--inspect", type=Path, metavar="PSD", help="show dimensions and verified layer metadata")
-    modes.add_argument("--convert", type=Path, metavar="FILE", help="import a raster image, PDF page, or SVG")
+    modes.add_argument("--convert", type=Path, metavar="FILE", help="import a raster image, PDF page, SVG, or video frame")
     modes.add_argument("--stack", type=Path, nargs="+", metavar="IMAGE", help="place each image on a separate layer, back to front")
     args = cli.parse_args([str(arg) for arg in argv] if argv is not None else None)
     if args.brief is not None and (args.demo or args.guide or args.doctor or args.inspect or args.convert or args.stack):
         cli.error("Pass either a brief or a standalone option.")
     if args.convert is None and args.stack is None and (args.page is not None or args.ppi is not None):
         cli.error("--page and --ppi are options for imported files. Use ppi in a JSON spec for a new design.")
+    if args.timestamp is not None and args.convert is None:
+        cli.error("--timestamp is for a video passed to --convert.")
     try:
         if args.guide:
             print(CHATGPT_GUIDE)
@@ -1531,6 +1690,8 @@ def main(argv=None):
             result = {"ready": bool(fonts), "python": sys.version.split()[0],
                       "pillow": Image.__version__ if Image is not None else None,
                       "pdf_svg_import": bool(importlib.util.find_spec("pymupdf") or importlib.util.find_spec("fitz")),
+                      "video_frame_import": bool(shutil.which("ffmpeg")),
+                      "canva_export": bool(importlib.util.find_spec("pptx")),
                       "fonts": {family: data[1] for family, data in fonts.items()},
                       "raqm": bool(Image is not None and features.check_feature("raqm"))}
             print(json.dumps(result, ensure_ascii=False))
@@ -1555,9 +1716,8 @@ def main(argv=None):
             slug = portable_slug(args.name or (fallback if args.demo else
                                  brief.get("output_name") or brief.get("title") or fallback), "poster")
             spec["output_name"] = slug
-            psd, image, verified, notices = render_document(spec, source)
-            paths = publish(args.out.resolve(), slug, psd, image, spec, source.assets, verified)
-        print(json.dumps({**paths, **verified, "warnings": notices}, ensure_ascii=False))
+            result = render_and_publish(spec, source, args, slug)
+        print(json.dumps(result, ensure_ascii=False))
         return 0
     except (ValueError, OSError, TypeError, zipfile.BadZipFile) as error:
         print(f"PSD export failed: {error}", file=sys.stderr)

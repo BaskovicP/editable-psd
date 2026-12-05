@@ -1,6 +1,6 @@
 # LayerRecast
 
-**Turn a flat design into editable Photoshop layers.** Rebuild a flyer or screenshot, or start with a fresh brief. Change the headline, update the date, or move a logo on its own layer.
+**Turn a flat design into editable layers.** Rebuild a flyer or screenshot, or start with a fresh brief. Change the headline, update the date, or move a logo on its own layer. Open the PSD in Photoshop, PhotoCraft, or Affinity. You can also request a Canva import file.
 
 [**Download the plugin ZIP**](https://github.com/BaskovicP/editable-psd/releases/latest/download/editable-psd.zip) · [**Upute na hrvatskom**](#upute-na-hrvatskom) · [Try it in ChatGPT](#try-it-in-chatgpt) · [See the examples](#see-what-gets-edited)
 
@@ -40,6 +40,16 @@ Otvori običan [ChatGPT razgovor](https://chatgpt.com/) koji podržava analizu p
 
 [Službene upute za dodavanje plugina](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt#upload-or-update-a-plugin-zip-file) · [Prilaganje ZIP datoteka u ChatGPT](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
 
+### PhotoCraft, Affinity i Canva
+
+- **PhotoCraft.** Otvori `.psd` u PhotoCraftu. U ugrađenom primjeru provjerili smo promjenu vremena i pomicanje ilustracije na zasebnom sloju te ponovno otvaranje spremljenog PSD-a. [PhotoCraft](https://getartcraft.com/apps/photocraft)
+- **Affinity.** U postavkama **Settings → General** uključi **Import PSD text as text rather than bitmap** pa otvori `.psd` kroz **File → Open**. [Službene upute za PSD](https://www.affinity.studio/blog/how-to-open-a-psd-file)
+- **Canva.** Na računalu povuci `.psd` na početnu stranicu Canva.com i otvori uvezeni dizajn. Ako Canva promijeni slojeve ili tekst, zatraži i PPTX za Canvu. PPTX sadrži uređive tekstne okvire i zasebne slike. Nakon uvoza provjeri fontove i raspored. [Uvoz PSD-a](https://www.canva.com/help/ai-import/) · [Uvoz PPTX-a](https://www.canva.com/help/powerpoint-import/)
+
+> Napravi uređivi poster i daj mi PSD, PNG pregled i dodatni PPTX za Canvu. U PPTX-u ostavi tekst u zasebnim okvirima, a svaku važnu grafiku kao zasebnu sliku.
+
+**Želiš plakat iz videa?** Priloži video i navedi trenutak, primjerice „Uzmi kadar na 8,5 sekundi kao pozadinu plakata”. Za izdvajanje kadra treba FFmpeg. Ako nije dostupan, priloži taj kadar kao PNG. Vremensku crtu i zvuk nastavljaš uređivati u izvornom videu.
+
 ## See what gets edited
 
 ### Update a single detail
@@ -61,12 +71,14 @@ This workshop card started as a single PNG. In the reconstructed PSD, the headli
 | A sketch, a brief, or separate assets | Builds a layout with editable type and named artwork layers. |
 | A flattened flyer, screenshot, or scan | Rebuilds the visible text and isolates graphics that can be separated cleanly. A photo or complex illustration can stay together as one layer. |
 | A PDF page or SVG | Recovers supported visible text when PyMuPDF is available. You can also export a slide or document page to PDF first. |
+| An MP4, MOV, M4V, MKV, or WebM | Uses FFmpeg to extract a still at a specified time. The frame becomes artwork you can use in a design. |
 
 ## What you get
 
-- **Layered PSD** — Open it in Photoshop. Use the Type tool to edit copy and the Move tool to position individual artwork layers.
+- **Layered PSD** — Open it in Photoshop, PhotoCraft, or Affinity. Use text layers to edit copy and select artwork layers to move them independently.
 - **PNG preview** — Review the composition or share a quick proof.
 - **Source ZIP** — Attach it in ChatGPT to generate another version from the layout and source assets. Continue edits made by hand in Photoshop in that PSD.
+- **Optional Canva PPTX** — Import a one-page design with live text boxes and separate images. The export uses python-pptx. [Editor instructions](skills/editable-psd/references/workflows.md#open-the-design-in-your-editor)
 
 ## Install for repeat use
 
@@ -81,6 +93,6 @@ With Python and Pillow installed, extract the ZIP or clone this repository. From
 python3 skills/editable-psd/scripts/editable_psd.py --demo --out output
 ```
 
-Use `--doctor` to check your environment or `--help` to see the image, PDF, SVG, layer stack, and revision commands. [Detailed workflow](skills/editable-psd/references/workflows.md)
+Use `--doctor` to check your environment or `--help` to see the video frame, Canva, image, PDF, SVG, layer stack, and revision commands. [Detailed workflow](skills/editable-psd/references/workflows.md)
 
 </details>
