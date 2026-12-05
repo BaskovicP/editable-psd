@@ -60,7 +60,7 @@ Download the `.psd` and continue editing in **Photoshop**. You can also open it 
 
 <a name="hrvatski"></a>
 
-<details>
+<details open>
 <summary><strong>16 gotovih upita na hrvatskom + testirani primjer</strong></summary>
 
 U običnom razgovoru priloži `editable-psd.zip` i započni upit rečenicom „Otvori priloženi ZIP u analizi podataka i pokreni skriptu iz njega.” Ako je plugin već instaliran, odaberi **Editable PSD**. Za doradu prethodnog LayerRecast izvoza priloži i njegov `-source.zip`.
@@ -94,7 +94,7 @@ U provjeri uživo uvezli smo Instagram PSD u Canvu, promijenili naslov i zasebno
 
 <a name="english"></a>
 
-<details>
+<details open>
 <summary><strong>16 copy-paste prompts in English + a tested example</strong></summary>
 
 In an ordinary chat, attach `editable-psd.zip` and start with “Open the attached ZIP in Data Analysis and run the script inside it.” If the plugin is installed, select **Editable PSD**. To revise a previous LayerRecast export, attach its `-source.zip` as well.
