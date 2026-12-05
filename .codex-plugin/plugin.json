@@ -1,0 +1,11 @@
+{
+  "name": "editable-psd",
+  "version": "1.0.0",
+  "description": "Create layered Photoshop PSDs from design briefs, images, screenshots, and supported PDF or SVG pages.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Editable PSD",
+    "shortDescription": "Create Photoshop files with editable text and movable artwork.",
+    "longDescription": "Reconstruct existing designs or create new ones in Photoshop format. Each export includes a layered PSD, a PNG preview, and a source ZIP."
+  }
+}
